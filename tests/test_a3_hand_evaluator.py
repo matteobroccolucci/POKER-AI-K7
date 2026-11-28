@@ -70,7 +70,7 @@ def test_pair_tiebreak_uses_all_kickers_in_order():
 
 def test_two_pair_compares_second_pair_before_kicker():
     stronger = evaluate_five(cards("As", "Ad", "Kc", "Kh", "2s"))
-    weaker = evaluate_five(cards("Ah", "Ac", "Qd", "Qh", "As" if False else "3s"))
+    weaker = evaluate_five(cards("Ah", "Ac", "Qd", "Qh", "3s"))
     assert stronger > weaker
 
 
@@ -153,7 +153,7 @@ def test_showdown_uses_best_hand_not_hole_card_rank():
         "p1": cards("As", "Ad"),
         "p2": cards("Kh", "Kc"),
     }
-    board = cards("2s", "3d", "4c", "5h", "6s")
+    board = cards("2s", "7d", "9c", "Jh", "Qs")
     assert evaluate_showdown(players, board) == ["p1"]
 
 

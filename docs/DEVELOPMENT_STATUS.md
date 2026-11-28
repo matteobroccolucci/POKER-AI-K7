@@ -6,7 +6,8 @@
 - A1 Pot Odds Engine: reviewed and hardened against numeric conversion and arithmetic overflow; focused edge-case tests added.
 - A2 Card Engine: reviewed; card/suit/seed validation hardened; empty-deck draw now raises a clear ValueError; edge-case regression tests added.
 - A3 Hand Evaluator: reviewed across all ten categories, kicker ordering, wheel straights, multi-combination best-five selection, and showdown ties; expanded regression tests added. No scoring defect found in the reviewed implementation.
-- B1 Equity Engine: exact runout enumeration against one or more fully known opponent hands; returns win/tie/loss counts, probabilities, and expected pot share. Includes a configurable runout safety limit; random-opponent Monte Carlo is reserved for the next module.
+- B1 Equity Engine: exact runout enumeration against one or more fully known opponent hands; returns win/tie/loss counts, probabilities, and expected pot share. Includes a configurable runout safety limit.
+- B2 Monte Carlo Engine: seeded random dealing against 1–9 unknown opponents; estimates win/tie/loss frequencies and pot-share equity, with online variance, standard error, and configurable normal-approximation confidence interval. Iteration count is bounded.
 - GitHub Actions regression workflow: active on Python 3.12; updated to Node 24-compatible action releases.
 
 ## Test evidence
@@ -15,7 +16,8 @@
 - GitHub Actions run 46191525403: full regression suite after A2 changes on Ubuntu with Python 3.12.16: **71 passed in 0.10s**.
 - GitHub Actions run 46191631466: full regression suite after A3 review and expanded tests on Ubuntu with Python 3.12.16: **93 passed in 0.09s**.
 - GitHub Actions run 46191745087: full regression suite after B1 Equity Engine on Ubuntu with Python 3.12.16: **112 passed in 0.54s**.
-- No pytest or Python test-file warnings in the latest B1 run.
+- GitHub Actions run 46191822000: full regression suite after B2 Monte Carlo on Ubuntu with Python 3.12.16: **141 passed in 0.80s**.
+- No pytest or Python test-file warnings in the latest B2 run.
 - Earlier local Windows run before A1 hardening: 39 passed. Updated revisions have not yet been re-tested locally on Windows.
 
 ## Not yet restored

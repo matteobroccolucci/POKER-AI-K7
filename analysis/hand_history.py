@@ -67,7 +67,7 @@ class ImportedHand:
         totals: dict[str, Decimal] = defaultdict(Decimal)
         for action in self.actions:
             if action.action in {
-                "small_blind", "big_blind", "ante", "call", "bet", "raise"
+                "small_blind", "big_blind", "ante", "call", "bet", "raise", "uncalled_return"
             }:
                 totals[action.player_id] += action.amount
         return dict(totals)
@@ -288,6 +288,18 @@ def _parse_hand(block: str, source_index: int) -> ImportedHand:
                 street = "summary"
             elif "SHOW DOWN" in stripped:
                 street = "showdown"
+            continue
+
+        uncalled_match = re.match(
+            r"Uncalled bet \\(\\$?(\\d+(?:\\.\\d+)?)\\) returned to (.+)$",
+            stripped,
+            re.I,
+        )
+        if uncalled_match:
+            amount_text, returned_to = uncalled_match.groups()
+            actions.append(
+                ImportedAction(returned_to, street, "uncalled_return", -_money(amount_text))
+            )
             continue
 
         action_match = re.match(r"^(.+?):\s+(.+)$", stripped)

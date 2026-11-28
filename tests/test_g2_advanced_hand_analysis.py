@@ -115,6 +115,9 @@ def test_position_summaries_aggregate_player_observations_by_seat_position():
     assert positions["UTG"].vpip.value == 1.0
     assert positions["UTG"].pfr.value == 1.0
     assert positions["MP"].cold_calls == 1
+    assert positions["UTG"].fold_to_flop_cbet == type(
+        positions["UTG"].fold_to_flop_cbet
+    )(0, 1)
 
 
 def test_player_filter_limits_player_and_position_rows():

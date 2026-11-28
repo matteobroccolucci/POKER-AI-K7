@@ -320,7 +320,7 @@ def _parse_hand(block: str, source_index: int) -> ImportedHand:
                             re.I,
                         )
                         if not raise_match:
-                            raise raise HandHistoryParseError(
+                            raise HandHistoryParseError(
                                 f"unrecognized raise syntax: {detail}"
                             )
                         amount = _money(raise_match.group(1))

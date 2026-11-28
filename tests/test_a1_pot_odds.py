@@ -67,7 +67,7 @@ def test_huge_integer_is_rejected_cleanly():
 
 
 def test_final_pot_overflow_is_rejected():
-    with pytest.raises(OverflowError, match="pot \+ call_amount"):
+    with pytest.raises(OverflowError, match=r"pot \+ call_amount"):
         calculate_pot_odds(1e308, 1e308)
 
 

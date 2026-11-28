@@ -302,6 +302,17 @@ def _parse_hand(block: str, source_index: int) -> ImportedHand:
             )
             continue
 
+        collected_match = re.match(
+            r"(.+?) collected \\$?(\\d+(?:\\.\\d+)?) from pot",
+            stripped,
+            re.I,
+        )
+        if collected_match:
+            collected.append(
+                (collected_match.group(1), _money(collected_match.group(2)))
+            )
+            continue
+
         action_match = re.match(r"^(.+?):\s+(.+)$", stripped)
         if action_match:
             player_id, detail = action_match.groups()

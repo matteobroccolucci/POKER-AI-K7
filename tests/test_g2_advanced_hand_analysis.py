@@ -197,7 +197,7 @@ def test_checking_flop_is_a_missed_cbet_opportunity():
 def test_side_pot_collection_is_included_in_realized_net():
     text = HAND.replace(
         "*** SUMMARY ***",
-        "Frank collected $1.20 from side pot\\n*** SUMMARY ***",
+        "Frank collected $1.20 from side pot\n*** SUMMARY ***",
     )
     hand = import_pokerstars_text(text).hands[0]
     assert hand.collected == (("Frank", Decimal("1.20")),)

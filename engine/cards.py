@@ -1,4 +1,4 @@
-"""Card model, deterministic deck and Hold'em card validation."""
+"""Card model, deterministic deck and Hold’em card validation."""
 from dataclasses import dataclass
 import random
 from typing import Iterable, Sequence
@@ -22,6 +22,8 @@ class Card:
             raise TypeError("rank must be an integer")
         if not 2 <= self.rank <= 14:
             raise ValueError("rank must be between 2 and 14")
+        if not isinstance(self.suit, str):
+            raise TypeError("suit must be a string")
         if self.suit not in SUITS:
             raise ValueError("suit must be one of h, d, c, s")
 
@@ -41,6 +43,8 @@ class Card:
 
 class Deck:
     def __init__(self, seed: int | None = None):
+        if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int)):
+            raise TypeError("seed must be an integer or None")
         self._seed = seed
         self._rng = random.Random(seed)
         self.reset()
@@ -91,7 +95,7 @@ def validate_holdem_hand(
     hole = validate_cards(hole_cards)
     community = validate_cards(board)
     if len(hole) != 2:
-        raise ValueError("Hold'em requires exactly two hole cards")
+        raise ValueError("Hold’em requires exactly two hole cards")
     if len(community) not in (0, 3, 4, 5):
         raise ValueError("board must contain 0, 3, 4 or 5 cards")
     validate_cards((*hole, *community))

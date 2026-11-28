@@ -64,7 +64,7 @@ def calculate_call_ev(
     final_pot = current_pot + call
     if not math.isfinite(final_pot):
         raise OverflowError("final pot exceeds finite numeric range")
-    rake = min(final_pot * percent / 100.0, cap) if cap > 0 else final_pot * percent / 100.0
+    rake = min(final_pot * (percent / 100.0), cap) if cap > 0 else final_pot * (percent / 100.0)
     gross_ev = hand_equity * final_pot - call
     ev = gross_ev - hand_equity * rake
     if not all(math.isfinite(value) for value in (rake, gross_ev, ev)):
@@ -109,7 +109,7 @@ def calculate_raise_ev(
     called_pot = current_pot + 2.0 * raise_size
     if not math.isfinite(called_pot):
         raise OverflowError("called pot exceeds finite numeric range")
-    rake = min(called_pot * percent / 100.0, cap) if cap > 0 else called_pot * percent / 100.0
+    rake = min(called_pot * (percent / 100.0), cap) if cap > 0 else called_pot * (percent / 100.0)
     called_ev = equity * (called_pot - rake) - raise_size
     fold_ev = current_pot
     ev = fold_prob * fold_ev + (1.0 - fold_prob) * called_ev

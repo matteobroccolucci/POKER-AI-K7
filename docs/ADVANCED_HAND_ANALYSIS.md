@@ -42,6 +42,7 @@ Pass player_id='HeroName' to analyze_hand_histories to return only that player's
 - **Cold call:** a call facing an opening raise by a player who has not previously voluntarily entered the pot in that preflop sequence; blind posters are excluded.
 - **Flop continuation bet:** a bet by the last preflop raiser when they act on the flop before an opponent has bet. Checking after checks is a missed opportunity.
 - **Turn / river continuation bet:** counted only when the previous-street continuation bet was made and the preflop aggressor has a recorded action before an opponent bets.
+- **Fold to c-bet (flop / turn / river):** folds among opponents with a recorded response after the preflop aggressor's continuation bet and before a raise changes the bet being faced.
 - **Postflop aggression factor (AF):** (bets + raises) / calls. It is null when there are no calls, rather than infinity.
 - **Postflop aggression frequency (AFq):** (bets + raises) / (bets + raises + calls + folds). Checks are excluded from this conventional action denominator.
 

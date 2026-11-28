@@ -46,7 +46,7 @@ def _class_ranks(notation: str) -> tuple[int, int, str, bool]:
     if high < low:
         raise ValueError("hand class ranks must be in descending order")
     if len(token) == 2:
-        suitedness = "p" if high == low else "o"
+        suitedness = "p" if high == low else "a"
     else:
         suitedness = token[2].lower()
         if suitedness not in ("s", "o"):

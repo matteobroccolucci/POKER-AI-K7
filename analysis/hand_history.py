@@ -75,7 +75,9 @@ class ImportedHand:
     @property
     def net_results(self) -> dict[str, Decimal]:
         contributions = self.contributions
-        collected = dict(self.collected)
+        collected: dict[str, Decimal] = defaultdict(Decimal)
+        for player_id, amount in self.collected:
+            collected[player_id] += amount
         return {
             player: collected.get(player, Decimal("0"))
             - contributions.get(player, Decimal("0"))

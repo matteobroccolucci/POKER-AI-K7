@@ -1,60 +1,47 @@
 # POKER AI K7
 
-Local-first Texas Hold'em training, simulation, and offline hand-analysis project.
+Offline-first Texas Hold'em training, simulation, and post-session analysis project.
 
-> **Current status:** repository scaffold only. Engine modules discussed during planning have not yet been restored as source files or validated in this repository.
+> **Current status:** core poker mathematics, equity/range analysis, decision evaluation, session statistics, no-limit simulation, tournament/ICM tools, and the first PokerStars hand-history importer are implemented. The complete automated regression suite is maintained in GitHub Actions.
 
 ## Scope
 
-- Texas Hold'em cash-game simulation (initial target: NL10).
-- Poker mathematics: pot odds, hand evaluation, equity, ranges, and expected value.
-- Offline hand-history review and session statistics.
-- Synthetic training-table rendering and offline card/OCR recognition.
-- Training coach for simulated hands and post-session analysis.
+- Poker mathematics: pot odds, hand evaluation, exact and Monte Carlo equity, weighted ranges, and expected value.
+- Offline decision analysis and hand review.
+- Cash-game and multiway no-limit simulation.
+- Sit & Go / multi-table tournament simulation, blind levels, antes, payout structures, and ICM.
+- Offline import of PokerStars No-Limit Hold'em text hand histories.
+- Post-session statistics: VPIP, PFR, realized net results, and position summaries.
+- Future work: synthetic training-table rendering, offline card recognition, behavioral analytics, and desktop packaging.
 
 ## Safety and platform boundaries
 
-This project is for training, simulation, and offline analysis. It must not capture or inspect a live PokerStars table, provide real-time assistance during play, overlay advice on a live poker client, automate bets, or interact with a poker client.
-
-## Development environment
-
-- Windows 10/11
-- Python 3.12
-- Git
-
-Create and activate a virtual environment:
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-pip install -e .[dev]
-```
-
-Run tests:
-
-```powershell
-python -m pytest -q
-```
+This project is for training, simulation, and offline analysis. It must not capture or inspect a live PokerStars table, provide real-time assistance during play, overlay advice on a live poker client, automate bets, or interact with a poker client. Hand histories must be supplied as offline text exports by the user. Imported histories are private user data and must not be committed to the repository.
 
 ## Repository layout
 
 ```text
-analysis/       behavioral analysis and hand review
+analysis/       hand-history import and post-session analysis
 config/         application configuration
 data/           local datasets (not committed)
+docs/           development status and module documentation
 engine/         poker rules, cards, equity, ranges, EV
 reports/        generated reports (not committed)
-simulation/     Monte Carlo and simulation utilities
+simulation/     cash-game, no-limit, tournament and ICM simulation
 tests/          unit and regression tests
 training/       standalone training-table simulator and coach
-vision/         offline image processing and card recognition
+vision/         offline synthetic-table image processing
 ```
 
-## Quality policy
+## Hand-history importer
 
-Every module must receive code review, edge-case checks, unit tests, regression tests, and a local runtime test before it is marked complete. Test definitions are not evidence that tests passed. Record the exact command and result for each verified test run.
+The initial importer supports PokerStars text exports for No-Limit Hold'em. It extracts hand IDs, blind metadata, seats/stacks, button, hero cards, board streets, betting actions, uncalled returns, collected pots, total pot and rake. It can summarize VPIP/PFR, realized net results and statistics by table position.
+
+See [the G1 import guide](docs/HAND_HISTORY_IMPORT.md) and the implementation in [analysis/hand_history.py](analysis/hand_history.py).
+
+## Development and quality
+
+All source changes are committed to GitHub. GitHub Actions runs the complete pytest regression suite on Python 3.12 for every push to the default branch. A module is marked verified only after the workflow completes successfully; test definitions alone are not evidence of passing tests.
 
 ## Contributions
 

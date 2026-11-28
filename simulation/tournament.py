@@ -110,6 +110,7 @@ def calculate_icm(
 @dataclass(frozen=True)
 class TournamentResult:
     hands_played: int
+    rounds_played: int
     finish_order: tuple[tuple[str, int], ...]
     final_stacks: tuple[tuple[str, Decimal], ...]
     payouts: tuple[tuple[str, Decimal], ...]
@@ -120,7 +121,7 @@ class TournamentResult:
 
 
 class Tournament:
-    """Single-table, offline no-limit tournament for 2–9 profile-driven agents."""
+    """Offline single- or multi-table no-limit tournament for up to 81 agents."""
 
     def __init__(
         self,
@@ -134,8 +135,8 @@ class Tournament:
         if not isinstance(players, Sequence) or isinstance(players, (str, bytes)):
             raise TypeError("players must be a sequence of PlayerSpec objects")
         specs = tuple(players)
-        if not 2 <= len(specs) <= 9:
-            raise ValueError("a single-table tournament requires 2–9 players")
+        if not 2 <= len(specs) <= 81:
+            raise ValueError("a tournament requires between 2 and 81 players")
         if any(not isinstance(player, PlayerSpec) for player in specs):
             raise TypeError("all players must be PlayerSpec objects")
         ids = [player.player_id for player in specs]
@@ -172,7 +173,7 @@ class Tournament:
         self._rng = random.Random(seed)
         self._hands: list[HandResult] = []
         self._finish_order: list[tuple[str, int]] = []
-        self._dealer_cursor = 0
+        self._rounds_played = 0
 
     @property
     def stacks(self) -> dict[str, Decimal]:
@@ -184,7 +185,7 @@ class Tournament:
 
     @property
     def current_level_index(self) -> int:
-        hand_number = len(self._hands)
+        hand_number = self._rounds_played
         cumulative = 0
         for index, level in enumerate(self.levels):
             cumulative += level.hands
@@ -196,56 +197,77 @@ class Tournament:
     def current_level(self) -> BlindLevel:
         return self.levels[self.current_level_index]
 
-    def play_hand(self) -> HandResult:
+    def play_round(self) -> tuple[HandResult, ...]:
+        """Play one hand at every active table, then rebalance next round.
+
+        Fields are split as evenly as possible into tables of 2–9 players.
+        Eliminations from all tables in the same round are ranked by their
+        pre-round stack when more than one player busts simultaneously.
+        """
         if self.completed:
             raise ValueError("tournament is already complete")
         active_ids = [name for name, stack in self._stacks.items() if stack > 0]
-        active = [
-            PlayerSpec(spec.player_id, self._stacks[spec.player_id], spec.profile)
-            for spec in self._players
-            if spec.player_id in active_ids
+        starting_stacks = {name: self._stacks[name] for name in active_ids}
+        active_specs = [
+            next(spec for spec in self._players if spec.player_id == name)
+            for name in active_ids
         ]
-        starting_stacks = {player.player_id: player.stack for player in active}
-        level = self.current_level
-        result = simulate_hand(
-            active,
-            small_blind=level.small_blind,
-            big_blind=level.big_blind,
-            ante=level.ante,
-            dealer_index=self._dealer_cursor % len(active),
-            seed=self._rng.randrange(0, 2**63),
-            hand_id=len(self._hands) + 1,
-        )
-        for outcome in result.players:
-            self._stacks[outcome.player_id] = outcome.ending_stack
 
-        busted = [
-            player_id for player_id in active_ids
-            if self._stacks[player_id] == 0
-        ]
-        # When multiple players bust in one hand, the larger pre-hand stack
-        # receives the better finishing position; the smaller stack is placed first.
+        table_count = (len(active_specs) + 8) // 9
+        base_size, extra = divmod(len(active_specs), table_count)
+        results: list[HandResult] = []
+        cursor = 0
+        level = self.current_level
+        for table_index in range(table_count):
+            table_size = base_size + (1 if table_index < extra else 0)
+            table_specs = active_specs[cursor:cursor + table_size]
+            cursor += table_size
+            result = simulate_hand(
+                [
+                    PlayerSpec(spec.player_id, self._stacks[spec.player_id], spec.profile)
+                    for spec in table_specs
+                ],
+                small_blind=level.small_blind,
+                big_blind=level.big_blind,
+                ante=level.ante,
+                dealer_index=(self._rounds_played + table_index) % table_size,
+                seed=self._rng.randrange(0, 2**63),
+                hand_id=len(self._hands) + len(results) + 1,
+            )
+            for outcome in result.players:
+                self._stacks[outcome.player_id] = outcome.ending_stack
+            results.append(result)
+
+        busted = [name for name in active_ids if self._stacks[name] == 0]
         place = len(active_ids)
         for player_id in sorted(busted, key=lambda name: starting_stacks[name]):
             self._finish_order.append((player_id, place))
             place -= 1
 
-        self._hands.append(result)
-        self._dealer_cursor += 1
-        return result
+        self._hands.extend(results)
+        self._rounds_played += 1
+        return tuple(results)
+
+    def play_hand(self) -> HandResult:
+        """Play one hand when the tournament currently fits on a single table."""
+        active_count = sum(stack > 0 for stack in self._stacks.values())
+        if active_count > 9:
+            raise ValueError("multi-table tournaments must use play_round")
+        return self.play_round()[0]
 
     def run(self, *, max_hands: int = 10_000) -> TournamentResult:
         if isinstance(max_hands, bool) or not isinstance(max_hands, int):
             raise TypeError("max_hands must be an integer")
         if max_hands <= 0:
             raise ValueError("max_hands must be positive")
-        while not self.completed and len(self._hands) < max_hands:
-            self.play_hand()
+        while not self.completed and self._rounds_played < max_hands:
+            self.play_round()
         if not self.completed:
-            raise RuntimeError("tournament did not finish within max_hands")
+            raise RuntimeError("tournament did not finish within max_hands rounds")
 
         winner = next(name for name, stack in self._stacks.items() if stack > 0)
-        self._finish_order.append((winner, 1))
+        if not any(player_id == winner and place == 1 for player_id, place in self._finish_order):
+            self._finish_order.append((winner, 1))
         ordered = tuple(sorted(self._finish_order, key=lambda item: item[1]))
         payout_map = {
             player_id: (
@@ -257,6 +279,7 @@ class Tournament:
         }
         return TournamentResult(
             hands_played=len(self._hands),
+            rounds_played=self._rounds_played,
             finish_order=ordered,
             final_stacks=tuple(self._stacks.items()),
             payouts=tuple((name, payout_map[name]) for name, _ in ordered),

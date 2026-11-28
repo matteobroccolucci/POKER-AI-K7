@@ -4,14 +4,16 @@
 
 - Repository scaffold and Python packaging metadata: committed.
 - A1 Pot Odds Engine: reviewed and hardened against numeric conversion and arithmetic overflow; focused edge-case tests added.
-- A2 Card Engine: source and unit tests added; implementation review pending.
+- A2 Card Engine: reviewed; card/suit/seed validation hardened; empty-deck draw now raises a clear ValueError; edge-case regression tests added.
 - A3 Hand Evaluator: source and unit tests added; implementation review pending.
-- GitHub Actions regression workflow: added for Python 3.12.
+- GitHub Actions regression workflow: active on Python 3.12; updated to Node 24-compatible action releases.
 
 ## Test evidence
 
-- GitHub Actions run 46165325451 on Ubuntu with Python 3.12.16: **50 passed in 0.08s**, no pytest or Python test-file warnings.
-- Earlier local Windows run before the A1 hardening: 39 passed. The updated GitHub revision has not yet been re-tested locally on Windows.
+- GitHub Actions run 46165325451: A1 validation on Ubuntu with Python 3.12.16: **50 passed in 0.08s**.
+- GitHub Actions run 46191525403: full regression suite after A2 changes on Ubuntu with Python 3.12.16: **71 passed in 0.10s**.
+- No pytest or Python test-file warnings in the latest A2 run.
+- Earlier local Windows run before A1 hardening: 39 passed. Updated revisions have not yet been re-tested locally on Windows.
 
 ## Not yet restored
 

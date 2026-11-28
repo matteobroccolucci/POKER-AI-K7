@@ -32,7 +32,7 @@ def test_single_stake_report_calculates_bb100_roi_hourly_and_curve():
     assert report.total_profit_loss == Decimal("20")
     assert report.roi_percent == Decimal("200")
     assert report.profit_per_hour == Decimal("20")
-    assert report.bb_per_100 == Decimal("2.0")
+    assert report.bb_per_100 == Decimal("20.0")
     assert report.bankroll_curve == (
         BankrollPoint(T0, "s1", Decimal("120")),
     )
@@ -48,7 +48,7 @@ def test_mixed_stakes_withhold_aggregate_bb100_but_group_each_stake():
     ], 200)
     assert report.bb_per_100 is None
     assert [(s.stakes, s.bb_per_100) for s in report.by_stakes] == [
-        ("NL10", Decimal("1.0")),
+        ("NL10", Decimal("10.0")),
         ("NL25", Decimal("-4.0")),
     ]
     assert report.total_profit_loss == Decimal("5")

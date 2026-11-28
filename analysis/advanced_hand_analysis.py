@@ -92,6 +92,9 @@ class AdvancedPositionSummary:
     flop_cbet: Rate
     turn_cbet: Rate
     river_cbet: Rate
+    fold_to_flop_cbet: Rate
+    fold_to_turn_cbet: Rate
+    fold_to_river_cbet: Rate
     postflop_aggression_factor: float | None
     postflop_aggression_frequency: float | None
     net: Decimal

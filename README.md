@@ -11,7 +11,8 @@ Offline-first Texas Hold'em training, simulation, and post-session analysis proj
 - Cash-game and multiway no-limit simulation.
 - Sit & Go / multi-table tournament simulation, blind levels, antes, payout structures, and ICM.
 - Offline import of PokerStars No-Limit Hold'em text hand histories.
-- Post-session statistics: VPIP, PFR, realized net results, and position summaries.
+- Post-session statistics and advanced hand analysis: VPIP, PFR, 3-bet/4-bet, c-bet, aggression and position summaries.
+- G3 rule-based Leak Finder with configurable thresholds and explicit minimum-sample safeguards.
 - Future work: synthetic training-table rendering, offline card recognition, behavioral analytics, and desktop packaging.
 
 ## Safety and platform boundaries
@@ -37,7 +38,7 @@ vision/         offline synthetic-table image processing
 
 The initial importer supports PokerStars text exports for No-Limit Hold'em. It extracts hand IDs, blind metadata, seats/stacks, button, hero cards, board streets, betting actions, uncalled returns, collected pots, total pot and rake. It can summarize VPIP/PFR, realized net results and statistics by table position.
 
-See [the G1 import guide](docs/HAND_HISTORY_IMPORT.md), [G2 advanced analysis guide](docs/ADVANCED_HAND_ANALYSIS.md), and the implementations in [analysis/hand_history.py](analysis/hand_history.py) and [analysis/advanced_hand_analysis.py](analysis/advanced_hand_analysis.py).
+See [the G1 import guide](docs/HAND_HISTORY_IMPORT.md), [G2 advanced analysis guide](docs/ADVANCED_HAND_ANALYSIS.md), [G3 Leak Finder guide](docs/LEAK_FINDER.md), and the implementations in [analysis/hand_history.py](analysis/hand_history.py), [analysis/advanced_hand_analysis.py](analysis/advanced_hand_analysis.py), and [analysis/leak_finder.py](analysis/leak_finder.py).
 
 ## Development and quality
 

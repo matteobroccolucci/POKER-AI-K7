@@ -35,6 +35,7 @@
 - GitHub Actions run 46192661236: full regression suite after E2 Statistics & Performance and QA fixes on Ubuntu with Python 3.12.16: **321 passed in 2.08s**.
 - GitHub Actions run 46192841104: full regression suite after F1 Hold'em Simulator and 40 seeded chip-conservation scenarios on Ubuntu with Python 3.12.16: **379 passed in 2.38s**.
 - GitHub Actions run 46192968726: full regression suite after F2 no-limit betting, multi-raise scenarios, short-stack constraints and side-pot tests on Ubuntu with Python 3.12.16: **413 passed in 3.23s**.
+- GitHub Actions run 46193024733: final F2 regression after preventing bets into opponents who are already all-in: **413 passed in 2.38s** on Ubuntu with Python 3.12.16.
 - No pytest or Python test-file warnings in the latest F2 run.
 
 ## Not yet implemented

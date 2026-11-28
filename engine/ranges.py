@@ -56,10 +56,8 @@ def _class_ranks(notation: str) -> tuple[int, int, str, bool]:
 
     if plus and high == low:
         return high, low, suitedness, True
-    if plus and high == 14:
-        return high, low, suitedness, False
     if plus:
-        raise ValueError("plus notation is supported only for pairs or ace-high hands")
+        return high, low, suitedness, high == low
     return high, low, suitedness, high == low
 
 

@@ -70,6 +70,9 @@ class AdvancedPlayerSummary:
     flop_cbet: Rate
     turn_cbet: Rate
     river_cbet: Rate
+    fold_to_flop_cbet: Rate
+    fold_to_turn_cbet: Rate
+    fold_to_river_cbet: Rate
     postflop_aggression_factor: float | None
     postflop_aggression_frequency: float | None
     net: Decimal
@@ -128,6 +131,12 @@ class _Accumulator:
     turn_cbets: int = 0
     river_cbet_opportunities: int = 0
     river_cbets: int = 0
+    fold_to_flop_cbet_opportunities: int = 0
+    folds_to_flop_cbet: int = 0
+    fold_to_turn_cbet_opportunities: int = 0
+    folds_to_turn_cbet: int = 0
+    fold_to_river_cbet_opportunities: int = 0
+    folds_to_river_cbet: int = 0
     net: Decimal = Decimal("0")
     streets: dict[str, _StreetCounts] = field(
         default_factory=lambda: {
@@ -205,6 +214,27 @@ def _cbet_opportunity(
     return False, False
 
 
+def _cbet_responses(
+    actions: tuple[ImportedAction, ...],
+    aggressor: str | None,
+) -> tuple[ImportedAction, ...]:
+    """Return opponents' first recorded responses to a c-bet, before a raise."""
+    if aggressor is None:
+        return ()
+    for index, action in enumerate(actions):
+        if action.player_id == aggressor and action.action == "bet":
+            responses: list[ImportedAction] = []
+            for response in actions[index + 1:]:
+                if response.player_id == aggressor:
+                    continue
+                if response.action in {"fold", "call", "raise"}:
+                    responses.append(response)
+                    if response.action == "raise":
+                        break
+            return tuple(responses)
+    return ()
+
+
 def _build_player_summary(player_id: str, item: _Accumulator) -> AdvancedPlayerSummary:
     return AdvancedPlayerSummary(
         player_id=player_id,
@@ -222,6 +252,15 @@ def _build_player_summary(player_id: str, item: _Accumulator) -> AdvancedPlayerS
         flop_cbet=_rate(item.flop_cbets, item.flop_cbet_opportunities),
         turn_cbet=_rate(item.turn_cbets, item.turn_cbet_opportunities),
         river_cbet=_rate(item.river_cbets, item.river_cbet_opportunities),
+        fold_to_flop_cbet=_rate(
+            item.folds_to_flop_cbet, item.fold_to_flop_cbet_opportunities
+        ),
+        fold_to_turn_cbet=_rate(
+            item.folds_to_turn_cbet, item.fold_to_turn_cbet_opportunities
+        ),
+        fold_to_river_cbet=_rate(
+            item.folds_to_river_cbet, item.fold_to_river_cbet_opportunities
+        ),
         postflop_aggression_factor=item.aggression_factor(),
         postflop_aggression_frequency=item.aggression_frequency(),
         net=item.net,
@@ -362,6 +401,21 @@ def analyze_hand_histories(
                     if position is not None:
                         position_totals[position].__dict__[hit_field] += 1
             previous_cbet = hit
+            if hit:
+                response_opp_field = f"fold_to_{street}_cbet_opportunities"
+                response_fold_field = f"folds_to_{street}_cbet"
+                for response in _cbet_responses(street_actions, preflop_raiser):
+                    actor = response.player_id
+                    if actor not in selected or actor not in participants:
+                        continue
+                    player_totals[actor].__dict__[response_opp_field] += 1
+                    position = hand.position_of(actor)
+                    if position is not None:
+                        position_totals[position].__dict__[response_opp_field] += 1
+                    if response.action == "fold":
+                        player_totals[actor].__dict__[response_fold_field] += 1
+                        if position is not None:
+                            position_totals[position].__dict__[response_fold_field] += 1
 
     players = tuple(
         _build_player_summary(name, stats)
@@ -383,6 +437,15 @@ def analyze_hand_histories(
             flop_cbet=_rate(stats.flop_cbets, stats.flop_cbet_opportunities),
             turn_cbet=_rate(stats.turn_cbets, stats.turn_cbet_opportunities),
             river_cbet=_rate(stats.river_cbets, stats.river_cbet_opportunities),
+            fold_to_flop_cbet=_rate(
+                stats.folds_to_flop_cbet, stats.fold_to_flop_cbet_opportunities
+            ),
+            fold_to_turn_cbet=_rate(
+                stats.folds_to_turn_cbet, stats.fold_to_turn_cbet_opportunities
+            ),
+            fold_to_river_cbet=_rate(
+                stats.folds_to_river_cbet, stats.fold_to_river_cbet_opportunities
+            ),
             postflop_aggression_factor=stats.aggression_factor(),
             postflop_aggression_frequency=stats.aggression_frequency(),
             net=stats.net,

@@ -121,7 +121,7 @@ Total pot $0.00 | Rake $0.00
     hand = import_pokerstars_text(text).hands[0]
     assert tuple(map(str, hand.board)) == ("2c", "3d", "4h", "5s", "9c")
     bad = text.replace("[9c]", "[As]")
-    with pytest.raises(HandHistoryParseError, match="duplicate"):
+    with pytest.raises(HandHistoryParseError, match="overlap"):
         import_pokerstars_text(bad)
 
 

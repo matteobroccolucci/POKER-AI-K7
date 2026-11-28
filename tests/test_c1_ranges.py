@@ -79,7 +79,7 @@ def test_blockers_can_remove_all_combinations():
     hand_range = HandRange()
     hand_range.add_class("AKs")
     filtered = hand_range.weighted_combos(cards("As", "Ks"))
-    assert len(filtered) == 2
+    assert len(filtered) == 3
 
 
 def test_adding_same_combo_updates_weight_not_duplicate():

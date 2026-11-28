@@ -148,3 +148,56 @@ def test_net_results_are_carried_forward_without_float_conversion():
     result = analyze_hand_histories((_hand(),))
     players = {item.player_id: item for item in result.players}
     assert isinstance(players["Dave"].net, Decimal)
+
+
+def test_four_bet_is_counted_against_recorded_four_bet_opportunity():
+    text = """PokerStars Hand #9002: Hold'em No Limit ($0.01/$0.02 USD) - 2026/11/28 20:05:00
+Table 'FourBet' 6-max Seat #1 is the button
+Seat 1: Alice ($2.00 in chips)
+Seat 2: Bob ($2.00 in chips)
+Seat 3: Carol ($2.00 in chips)
+Seat 4: Dave ($2.00 in chips)
+Seat 5: Erin ($2.00 in chips)
+Seat 6: Frank ($2.00 in chips)
+Bob: posts small blind $0.01
+Carol: posts big blind $0.02
+*** HOLE CARDS ***
+Dealt to Dave [As Kd]
+Dave: raises $0.04 to $0.06
+Erin: folds
+Frank: raises $0.18 to $0.24
+Alice: folds
+Bob: folds
+Carol: folds
+Dave: raises $0.36 to $0.60
+Frank: folds
+*** SUMMARY ***
+Total pot $0.90 | Rake $0.00
+"""
+    result = analyze_hand_histories(import_pokerstars_text(text).hands)
+    dave = {item.player_id: item for item in result.players}["Dave"]
+    assert dave.four_bet == type(dave.four_bet)(1, 1)
+    assert dave.fold_to_three_bet == type(dave.fold_to_three_bet)(0, 1)
+
+
+def test_checking_flop_is_a_missed_cbet_opportunity():
+    text = HAND.replace(
+        "Frank: bets $0.30\nDave: calls $0.30",
+        "Frank: checks\nDave: checks",
+    )
+    frank = {
+        item.player_id: item
+        for item in analyze_hand_histories(import_pokerstars_text(text).hands).players
+    }["Frank"]
+    assert frank.flop_cbet.opportunities == 1
+    assert frank.flop_cbet.numerator == 0
+    assert frank.turn_cbet.opportunities == 0
+
+
+def test_side_pot_collection_is_included_in_realized_net():
+    text = HAND_1.replace(
+        "Alice collected $0.03 from pot",
+        "Alice collected $0.03 from side pot",
+    )
+    hand = import_pokerstars_text(text).hands[0]
+    assert hand.collected == (("Alice", Decimal("0.03")),)

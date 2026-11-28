@@ -162,3 +162,13 @@ def test_multitable_tournament_run_returns_total_hands_and_rounds():
     assert [place for _, place in result.finish_order] == list(range(1, 11))
     assert sum(result.payout_map().values(), Decimal("0")) == Decimal("100")
     assert sum((stack for _, stack in result.final_stacks), Decimal("0")) == Decimal("20")
+
+
+def test_public_simulation_package_exports_tournament_api():
+    from simulation import BlindLevel as ExportedBlindLevel
+    from simulation import Tournament as ExportedTournament
+    from simulation import calculate_icm as exported_calculate_icm
+
+    assert ExportedBlindLevel is BlindLevel
+    assert ExportedTournament is Tournament
+    assert exported_calculate_icm is calculate_icm

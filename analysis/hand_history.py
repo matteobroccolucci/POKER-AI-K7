@@ -291,7 +291,7 @@ def _parse_hand(block: str, source_index: int) -> ImportedHand:
             continue
 
         uncalled_match = re.match(
-            r"Uncalled bet [(][$]?([0-9]+([.][0-9]+)?)[)] returned to (.+)$",
+            r"Uncalled bet [(][$]?([0-9]+(?:[.][0-9]+)?)[)] returned to (.+)$",
             stripped,
             re.I,
         )

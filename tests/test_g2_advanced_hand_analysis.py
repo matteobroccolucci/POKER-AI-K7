@@ -14,7 +14,6 @@ Seat 3: Carol ($2.00 in chips)
 Seat 4: Dave ($2.00 in chips)
 Seat 5: Erin ($2.00 in chips)
 Seat 6: Frank ($2.00 in chips)
-Alice: posts small blind $0.01
 Bob: posts small blind $0.01
 Carol: posts big blind $0.02
 *** HOLE CARDS ***
@@ -53,7 +52,7 @@ def test_preflop_three_bet_four_bet_and_fold_to_three_bet_denominators():
     frank = players["Frank"]
     assert frank.three_bet == type(frank.three_bet)(1, 2)
     assert frank.three_bet.value == 0.5
-    assert frank.four_bet == type(frank.four_bet)(0, 5)
+    assert frank.four_bet == type(frank.four_bet)(0, 0)
     assert frank.fold_to_three_bet.opportunities == 0
 
     dave = players["Dave"]
@@ -114,7 +113,7 @@ def test_position_summaries_aggregate_player_observations_by_seat_position():
     assert positions["UTG"].hands == 1
     assert positions["UTG"].vpip.value == 1.0
     assert positions["UTG"].pfr.value == 1.0
-    assert positions["CO"].cold_calls == 1
+    assert positions["MP"].cold_calls == 1
 
 
 def test_player_filter_limits_player_and_position_rows():

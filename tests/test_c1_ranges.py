@@ -108,7 +108,7 @@ def test_remove_combo():
 def test_invalid_notation_is_rejected(notation):
     if notation == "K9o+":
         # Valid plus notation: K9o through KQo.
-        assert len(expand_hand_class(notation)) == 36
+        assert len(expand_hand_class(notation)) == 48
     else:
         with pytest.raises(ValueError):
             expand_hand_class(notation)

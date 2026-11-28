@@ -155,3 +155,51 @@ def test_rejects_invalid_seat_and_hero_consistency():
     missing_hero = HAND_1.replace("Seat 1: Alice", "Seat 1: Carol")
     with pytest.raises(HandHistoryParseError, match="hero is not present"):
         import_pokerstars_text(missing_hero)
+
+
+def test_uncalled_bet_return_reduces_player_contribution():
+    text = """PokerStars Hand #300: Hold'em No Limit ($0.01/$0.02 USD) - 2026/11/28 22:00:00
+Table 'Returns' 6-max Seat #1 is the button
+Seat 1: Alice ($1.00 in chips)
+Seat 2: Bob ($1.00 in chips)
+Alice: posts small blind $0.01
+Bob: posts big blind $0.02
+*** HOLE CARDS ***
+Dealt to Alice [As Kd]
+Alice: raises $0.04 to $0.05
+Bob: folds
+Uncalled bet ($0.02) returned to Alice
+Alice collected $0.05 from pot
+*** SUMMARY ***
+Total pot $0.05 | Rake $0.00
+"""
+    hand = import_pokerstars_text(text).hands[0]
+    assert hand.contributions["Alice"] == Decimal("0.03")
+    assert hand.net_results["Alice"] == Decimal("0.02")
+
+
+def test_multiple_collected_pots_are_aggregated_for_player_net():
+    text = HAND_1.replace(
+        "Alice collected $0.03 from pot",
+        "Alice collected $0.02 from pot\nAlice collected $0.01 from pot",
+    )
+    hand = import_pokerstars_text(text).hands[0]
+    assert hand.net_results["Alice"] == Decimal("0.02")
+
+
+def test_six_max_position_mapping_covers_all_positions():
+    text = """PokerStars Hand #400: Hold'em No Limit ($0.01/$0.02 USD) - 2026/11/28 22:10:00
+Table 'SixMax' 6-max Seat #3 is the button
+Seat 1: A ($1.00 in chips)
+Seat 2: B ($1.00 in chips)
+Seat 3: C ($1.00 in chips)
+Seat 4: D ($1.00 in chips)
+Seat 5: E ($1.00 in chips)
+Seat 6: F ($1.00 in chips)
+*** SUMMARY ***
+Total pot $0.00 | Rake $0.00
+"""
+    hand = import_pokerstars_text(text).hands[0]
+    assert [hand.position_of(name) for name in ("C", "D", "E", "F", "A", "B")] == [
+        "BTN", "SB", "BB", "UTG", "MP", "CO"
+    ]

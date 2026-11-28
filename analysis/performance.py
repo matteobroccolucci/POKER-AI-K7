@@ -7,7 +7,7 @@ import math
 from typing import Iterable
 
 
-def _decimal(name: str, value: Decimal | int | float | str, *, positive: bool = False) -> Decimal:
+def _decimal(name: str, value: Decimal | int | float | str, *, positive: bool = False, allow_negative: bool = False) -> Decimal:
     if isinstance(value, bool) or not isinstance(value, (Decimal, int, float, str)):
         raise TypeError(f"{name} must be a Decimal, integer, float or decimal string")
     try:
@@ -16,8 +16,9 @@ def _decimal(name: str, value: Decimal | int | float | str, *, positive: bool = 
         raise ValueError(f"{name} must be a valid decimal amount") from None
     if not result.is_finite():
         raise ValueError(f"{name} must be finite")
-    if result < 0 or (positive and result == 0):
-        raise ValueError(f"{name} must be {'positive' if positive else 'non-negative'}")
+    if (result < 0 and not allow_negative) or (positive and result == 0):
+        qualifier = 'positive' if positive else ('finite' if allow_negative else 'non-negative')
+        raise ValueError(f"{name} must be {qualifier}")
     return result
 
 
@@ -52,7 +53,7 @@ class SessionPerformance:
         if self.hands_played < 0:
             raise ValueError("hands_played must be non-negative")
         object.__setattr__(self, "big_blind", _decimal("big_blind", self.big_blind, positive=True))
-        object.__setattr__(self, "profit_loss", _decimal("profit_loss", self.profit_loss))
+        object.__setattr__(self, "profit_loss", _decimal("profit_loss", self.profit_loss, allow_negative=True))
         object.__setattr__(self, "total_buy_ins", _decimal("total_buy_ins", self.total_buy_ins))
         if isinstance(self.duration_seconds, bool) or not isinstance(self.duration_seconds, (int, float)):
             raise TypeError("duration_seconds must be a number")

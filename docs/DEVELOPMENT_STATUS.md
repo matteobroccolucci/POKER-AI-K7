@@ -20,6 +20,7 @@
 - F3 Tournament Engine: offline Sit & Go and multi-table tournament orchestration for 2–81 agents, balanced tables of 2–9 players, scheduled blind/ante levels, elimination tracking, simultaneous-bust ordering, configurable prize-pool payouts, and exact ICM expected payouts using subset dynamic programming (up to 18 remaining players).
 - G1 Hand History Importer: offline PokerStars No-Limit Hold'em text parser. Extracts hand IDs, blind metadata, seats/stacks, button, hero cards, board streets, betting actions, uncalled returns, main/side-pot collections, total pot and rake. Adds strict/lenient import modes and player/position summaries for VPIP, PFR and realized net results. No live client access or in-game assistance.
 - G2 Advanced Hand Analysis: offline player and position analytics for VPIP, PFR, 3-bet, 4-bet, fold to 3-bet, cold calls, flop/turn/river continuation bets, fold to continuation bets, postflop aggression factor/frequency, and street-level action counts. Every rate exposes its numerator and opportunity denominator; zero-opportunity rates are null rather than misleading zeroes. Player filtering retains the full action sequence to establish context. Metrics are limited to explicitly recorded actions; no live assistance or inferred decisions.
+- G3 Leak Finder: configurable, rule-based review signals for possible loose-passive preflop play, low 3-bet, high fold-to-3-bet, low/high flop c-bet, high fold-to-flop-c-bet and low postflop aggression frequency. Player and position findings are separate, ordered deterministically, and include observed rate, numerator, denominator, threshold, severity, explanation and review recommendation. Minimum sample gates suppress findings and report insufficient data. It does not estimate money lost or claim statistical significance. Strictly offline.
 - GitHub Actions regression workflow: active on Python 3.12; updated to Node 24-compatible action releases.
 
 ## Test evidence
@@ -44,11 +45,12 @@
 - GitHub Actions run 46193311189: final F3 regression after exporting the public simulation API and testing its imports: **426 passed in 1.86s** on Ubuntu with Python 3.12.16.
 - GitHub Actions run 46193797130: G1 parser, action accounting, uncalled returns, multi-pot collections, strict/lenient imports, VPIP/PFR, position mapping and format-boundary tests: **440 passed in 3.40s** on Ubuntu with Python 3.12.16.
 - GitHub Actions run 46194243727: full regression after G2 preflop, postflop, position, c-bet, fold-to-c-bet and edge-case tests: **456 passed in 3.55s** on Ubuntu with Python 3.12.16.
+- GitHub Actions run 46194591853: full regression after G3 Leak Finder signals, custom thresholds, player/position separation, minimum-sample gates, zero-denominator handling and invalid-input tests: **465 passed in 1.88s** on Ubuntu with Python 3.12.16.
 - No pytest or Python test-file warnings in the latest G2 run.
 
 ## Not yet implemented
 
-Rake, all-in-adjusted EV analysis, advanced opponent profiling beyond the observed-action statistics in G2, offline vision pipeline, model dataset/training, desktop packaging, and tournament-specific satellite features such as bounty/PKO, re-entry, late registration, table draw history and final-table deal modeling.
+Rake, all-in-adjusted EV analysis, advanced opponent profiling beyond the G2 statistics and G3 heuristic signals, offline vision pipeline, model dataset/training, desktop packaging, and tournament-specific satellite features such as bounty/PKO, re-entry, late registration, table draw history and final-table deal modeling.
 
 ## QA gate
 

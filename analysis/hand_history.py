@@ -211,6 +211,8 @@ def _parse_hand(block: str, source_index: int) -> ImportedHand:
     hand_id, game = id_match.groups()
     if "hold'em" not in game.lower():
         raise HandHistoryParseError("only Hold'em hand histories are supported")
+    if "no limit" not in game.lower():
+        raise HandHistoryParseError("only No-Limit Hold'em hand histories are supported")
 
     stakes_match = re.search(r"\(([^()]*/[^()]*)\)", game)
     small_blind = big_blind = None

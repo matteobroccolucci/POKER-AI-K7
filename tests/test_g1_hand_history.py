@@ -203,3 +203,9 @@ Total pot $0.00 | Rake $0.00
     assert [hand.position_of(name) for name in ("C", "D", "E", "F", "A", "B")] == [
         "BTN", "SB", "BB", "UTG", "MP", "CO"
     ]
+
+
+def test_rejects_fixed_limit_holdem_as_unsupported_betting_structure():
+    fixed_limit = HAND_1.replace("Hold'em No Limit", "Hold'em Limit")
+    with pytest.raises(HandHistoryParseError, match="only No-Limit"):
+        import_pokerstars_text(fixed_limit)

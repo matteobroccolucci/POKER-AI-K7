@@ -121,7 +121,13 @@ def test_position_signals_are_separate_from_player_signals():
 
 
 def test_low_sample_is_reported_without_creating_a_leak_finding():
-    player = _player(hands=25, three_bet=Rate(0, 3), fold_to_three_bet=Rate(3, 3))
+    player = _player(
+        hands=25,
+        vpip=Rate(10, 25),
+        pfr=Rate(5, 25),
+        three_bet=Rate(0, 3),
+        fold_to_three_bet=Rate(3, 3),
+    )
     report = find_leaks(_analysis(player), include_positions=False)
     assert report.findings == ()
     assert any("25/100" in item for item in report.insufficient_sample)
@@ -130,6 +136,8 @@ def test_low_sample_is_reported_without_creating_a_leak_finding():
 
 def test_zero_opportunity_metrics_are_not_flagged():
     player = _player(
+        vpip=Rate(80, 200),
+        pfr=Rate(50, 200),
         three_bet=Rate(0, 0),
         fold_to_three_bet=Rate(0, 0),
         flop_cbet=Rate(0, 0),

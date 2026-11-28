@@ -291,7 +291,7 @@ def _parse_hand(block: str, source_index: int) -> ImportedHand:
             continue
 
         uncalled_match = re.match(
-            r"Uncalled bet \\(\\$?(\\d+(?:\\.\\d+)?)\\) returned to (.+)$",
+            r"Uncalled bet \(\$?(\d+(?:\.\d+)?)\) returned to (.+)$",
             stripped,
             re.I,
         )
@@ -303,7 +303,7 @@ def _parse_hand(block: str, source_index: int) -> ImportedHand:
             continue
 
         collected_match = re.match(
-            r"(.+?) collected \\$?(\\d+(?:\\.\\d+)?) from pot",
+            r"(.+?) collected \$?(\d+(?:\.\d+)?) from pot",
             stripped,
             re.I,
         )

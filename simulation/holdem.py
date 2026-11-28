@@ -205,12 +205,13 @@ def simulate_hand(
     dealer_index: int = 0,
     seed: int | None = None,
     hand_id: int = 1,
+    ante: Decimal | int | float | str = "0",
 ) -> HandResult:
     """Simulate a single hand with profile-driven agents, offline only.
 
     Supports no-limit bets/raises, short all-in raises, reopening rules,
-    side-pot layers and split pots. Tournament antes, rake and live-site
-    integration are not modeled. This is an offline training simulator.
+    side-pot layers, split pots and optional per-player antes. Rake and
+    live-site integration are not modeled. This is an offline simulator.
     """
     if not isinstance(players, Sequence) or isinstance(players, (str, bytes)):
         raise TypeError("players must be a sequence of PlayerSpec objects")
@@ -235,6 +236,12 @@ def simulate_hand(
         sb, bb = Decimal(str(small_blind)), Decimal(str(big_blind))
     except Exception:
         raise ValueError("blind amounts must be valid decimals") from None
+    try:
+        ante_amount = Decimal(str(ante))
+    except Exception:
+        raise ValueError("ante must be a valid decimal amount") from None
+    if not ante_amount.is_finite() or ante_amount < 0:
+        raise ValueError("ante must be finite and non-negative")
     if not sb.is_finite() or not bb.is_finite() or sb <= 0 or bb <= 0 or sb > bb:
         raise ValueError("blinds must be finite, positive and small_blind <= big_blind")
 
@@ -248,6 +255,17 @@ def simulate_hand(
     ]
     actions: list[ActionRecord] = []
     board: list[Card] = []
+
+    def post_ante(index: int, amount: Decimal) -> None:
+        player = states[index]
+        paid = min(player.stack, amount)
+        player.stack -= paid
+        player.committed += paid
+        actions.append(ActionRecord(player.spec.player_id, "preflop", "ante", paid))
+
+    for index in range(len(states)):
+        if ante_amount:
+            post_ante(index, ante_amount)
 
     def post_blind(index: int, amount: Decimal, label: str) -> None:
         player = states[index]

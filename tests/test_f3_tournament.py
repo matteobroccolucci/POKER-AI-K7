@@ -117,3 +117,48 @@ def test_tournament_rejects_play_after_completion_and_invalid_run_limit():
         tournament.play_hand()
     with pytest.raises(ValueError, match="positive"):
         tournament.run(max_hands=0)
+
+
+def test_multitable_round_balances_ten_players_across_two_tables():
+    players = [PlayerSpec(f"P{i}", 100, "balanced") for i in range(10)]
+    tournament = Tournament(
+        players,
+        prize_pool=1000,
+        levels=[BlindLevel("0.5", 1, hands=3)],
+        payout_percentages=("0.5", "0.3", "0.2"),
+        seed=81,
+    )
+    with pytest.raises(ValueError, match="play_round"):
+        tournament.play_hand()
+    results = tournament.play_round()
+    assert len(results) == 2
+    dealt_ids = [
+        outcome.player_id
+        for hand in results
+        for outcome in hand.players
+    ]
+    assert sorted(dealt_ids) == sorted(player.player_id for player in players)
+    assert all(2 <= len(hand.players) <= 9 for hand in results)
+    assert sum(tournament.stacks.values(), Decimal("0")) == Decimal("1000")
+    assert tournament.current_level_index == 0
+
+
+def test_multitable_tournament_run_returns_total_hands_and_rounds():
+    players = [
+        PlayerSpec(f"P{i}", 2, "aggressive" if i % 2 else "balanced")
+        for i in range(10)
+    ]
+    tournament = Tournament(
+        players,
+        prize_pool=100,
+        levels=[BlindLevel("0.5", 1, ante="0.1", hands=2)],
+        payout_percentages=("0.5", "0.3", "0.2"),
+        seed=20261128,
+    )
+    result = tournament.run(max_hands=1000)
+    assert result.rounds_played >= 1
+    assert result.hands_played >= result.rounds_played
+    assert len(result.finish_order) == 10
+    assert [place for _, place in result.finish_order] == list(range(1, 11))
+    assert sum(result.payout_map().values(), Decimal("0")) == Decimal("100")
+    assert sum((stack for _, stack in result.final_stacks), Decimal("0")) == Decimal("20")

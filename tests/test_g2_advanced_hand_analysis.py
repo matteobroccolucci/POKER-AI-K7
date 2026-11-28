@@ -92,6 +92,7 @@ def test_postflop_aggression_factor_and_frequency_are_not_infinite():
     dave = players["Dave"]
     assert dave.postflop_aggression_factor == 1.0
     assert dave.postflop_aggression_frequency == 0.5
+    assert dave.fold_to_flop_cbet == type(dave.fold_to_flop_cbet)(0, 1)
     frank = players["Frank"]
     assert frank.postflop_aggression_factor is None
     assert frank.postflop_aggression_frequency == 0.5
@@ -201,3 +202,27 @@ def test_side_pot_collection_is_included_in_realized_net():
     )
     hand = import_pokerstars_text(text).hands[0]
     assert hand.collected == (("Frank", Decimal("1.20")),)
+
+
+def test_fold_to_flop_cbet_counts_only_players_who_actually_face_the_bet():
+    text = HAND.replace("Dave: calls $0.30", "Dave: folds")
+    dave = {
+        item.player_id: item
+        for item in analyze_hand_histories(import_pokerstars_text(text).hands).players
+    }["Dave"]
+    assert dave.fold_to_flop_cbet.opportunities == 1
+    assert dave.fold_to_flop_cbet.numerator == 1
+    assert dave.fold_to_flop_cbet.value == 1.0
+
+
+def test_no_fold_to_cbet_opportunity_when_preflop_aggressor_does_not_bet():
+    text = HAND.replace(
+        "Frank: bets $0.30\nDave: calls $0.30",
+        "Frank: checks\nDave: checks",
+    )
+    dave = {
+        item.player_id: item
+        for item in analyze_hand_histories(import_pokerstars_text(text).hands).players
+    }["Dave"]
+    assert dave.fold_to_flop_cbet.opportunities == 0
+    assert dave.fold_to_flop_cbet.value is None

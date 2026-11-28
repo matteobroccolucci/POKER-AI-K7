@@ -24,6 +24,7 @@ for player in analysis.players:
         f"3-bet: {player.three_bet.value}",
         f"Fold to 3-bet: {player.fold_to_three_bet.value}",
         f"Flop c-bet: {player.flop_cbet.value}",
+        f"Fold to flop c-bet: {player.fold_to_flop_cbet.value}",
     )
 
 for position in analysis.positions:

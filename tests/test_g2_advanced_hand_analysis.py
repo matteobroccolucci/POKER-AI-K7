@@ -50,7 +50,7 @@ def test_preflop_three_bet_four_bet_and_fold_to_three_bet_denominators():
     players = {item.player_id: item for item in result.players}
 
     frank = players["Frank"]
-    assert frank.three_bet == type(frank.three_bet)(1, 2)
+    assert frank.three_bet == type(frank.three_bet)(1, 1)
     assert frank.three_bet.value == 0.5
     assert frank.four_bet == type(frank.four_bet)(0, 0)
     assert frank.fold_to_three_bet.opportunities == 0

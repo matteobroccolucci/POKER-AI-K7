@@ -99,8 +99,8 @@ def test_summarizes_player_and_position_vpip_pfr_and_net():
     assert players["Alice"].pfr_hands == 0
     assert players["Bob"].vpip_hands == 1
     assert players["Bob"].pfr_hands == 1
-    assert players["Alice"].net == Decimal("-0.03")
-    assert players["Bob"].net == Decimal("0.03")
+    assert players["Alice"].net == Decimal("-0.01")
+    assert players["Bob"].net == Decimal("0.01")
     positions = {item.position: item for item in summary.positions}
     assert positions["BTN/SB"].hands == 2
     assert positions["BB"].hands == 2

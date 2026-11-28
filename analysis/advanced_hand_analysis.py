@@ -297,42 +297,37 @@ def analyze_hand_histories(
         voluntary_seen: set[str] = set()
         for action in preflop_actions:
             actor = action.player_id
-            if actor not in selected or actor not in participants:
-                # Still update the raise sequence below for filtered player analysis.
-                pass
-            if raise_count == 1 and actor != opener and action.action in {"fold", "call", "raise"}:
+            tracked = actor in selected and actor in participants
+            position = hand.position_of(actor) if tracked else None
+            if tracked and raise_count == 1 and actor != opener and action.action in {"fold", "call", "raise"}:
                 player_totals[actor].three_bet_opportunities += 1
-                position = hand.position_of(actor)
                 if position is not None:
                     position_totals[position].three_bet_opportunities += 1
-            elif raise_count == 2 and actor != three_bettor and action.action in {"fold", "call", "raise"}:
+            elif tracked and raise_count == 2 and actor != three_bettor and action.action in {"fold", "call", "raise"}:
                 player_totals[actor].fold_to_three_bet_opportunities += 1
-                position = hand.position_of(actor)
+                player_totals[actor].four_bet_opportunities += 1
                 if position is not None:
                     position_totals[position].fold_to_three_bet_opportunities += 1
+                    position_totals[position].four_bet_opportunities += 1
                 if action.action == "fold":
                     player_totals[actor].folds_to_three_bet += 1
                     if position is not None:
                         position_totals[position].folds_to_three_bet += 1
                 if action.action == "raise":
-                    player_totals[actor].four_bet_opportunities += 1
                     player_totals[actor].four_bets += 1
                     if position is not None:
-                        position_totals[position].four_bet_opportunities += 1
                         position_totals[position].four_bets += 1
 
-            if action.action == "call" and raise_count == 1 and actor not in blind_posters:
+            if tracked and action.action == "call" and raise_count == 1 and actor not in blind_posters:
                 if actor not in voluntary_seen:
                     player_totals[actor].cold_calls += 1
-                    position = hand.position_of(actor)
                     if position is not None:
                         position_totals[position].cold_calls += 1
             if action.action in {"call", "bet", "raise"}:
                 voluntary_seen.add(actor)
-            if action.action == "raise":
+            if tracked and action.action == "raise":
                 if raise_count == 1:
                     player_totals[actor].three_bets += 1
-                    position = hand.position_of(actor)
                     if position is not None:
                         position_totals[position].three_bets += 1
                 raise_count += 1
@@ -357,7 +352,7 @@ def analyze_hand_histories(
                 continue
             street_actions = tuple(actions_by_street[street])
             opportunity, hit = _cbet_opportunity(street_actions, preflop_raiser)
-            if opportunity and preflop_raiser is not None:
+            if opportunity and preflop_raiser is not None and preflop_raiser in selected:
                 player_totals[preflop_raiser].__dict__[opp_field] += 1
                 position = hand.position_of(preflop_raiser)
                 if position is not None:

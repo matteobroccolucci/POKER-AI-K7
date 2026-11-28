@@ -14,6 +14,7 @@
 - D1 Decision Engine: integrates weighted range-vs-range equity with pot odds and fold/call/optional-raise EV; returns a seeded equity estimate, confidence interval, required equity, candidate EVs, and an EV-ranked recommendation. The raise model retains the documented equal-effective-raise assumption.
 - D2 Decision History & Hand Review: immutable per-hand decision records, duplicate-safe in-memory history, street-filtered summaries, realized net results, selected and best modeled EV, action counts, recommendation adherence, and decision-regret aggregation. Review is offline and does not connect to or inspect live poker tables.
 - E1 Session Manager: offline session lifecycle, cash-game/stakes labels, buy-ins and rebuys, cash-outs, session profit/loss, duration, hourly rate, and bankroll accounting using Decimal monetary values. Active buy-ins reduce available bankroll; only closed sessions contribute realized profit/loss.
+- E2 Statistics & Performance: post-session profit/loss, ROI, profit per hour, BB/100, per-stake breakdowns, and chronological bankroll curve. BB/100 is withheld when stakes or big-blind values are mixed, avoiding misleading cross-limit aggregation.
 - GitHub Actions regression workflow: active on Python 3.12; updated to Node 24-compatible action releases.
 
 ## Test evidence
@@ -29,6 +30,7 @@
 - GitHub Actions run 46192257571: full regression suite after D1 Decision Engine on Ubuntu with Python 3.12.16: **237 passed in 2.05s**.
 - GitHub Actions run 46192350142: full regression suite after D2 Decision History & Hand Review on Ubuntu with Python 3.12.16: **259 passed in 2.61s**.
 - GitHub Actions run 46192518390: full regression suite after E1 Session Manager on Ubuntu with Python 3.12.16: **290 passed in 2.07s**.
+- GitHub Actions run 46192661236: full regression suite after E2 Statistics & Performance and QA fixes on Ubuntu with Python 3.12.16: **321 passed in 2.08s**.
 - No pytest or Python test-file warnings in the latest C2 run.
 - Earlier local Windows run before A1 hardening: 39 passed. Updated revisions have not yet been re-tested locally on Windows.
 

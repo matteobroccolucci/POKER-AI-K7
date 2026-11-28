@@ -112,3 +112,27 @@ def test_table_rejects_play_if_only_one_active_stack():
     table._stacks["p1"] = Decimal("0")
     with pytest.raises(ValueError, match="at least two"):
         table.play_hand()
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_chip_conservation_across_seeded_multiway_hands(seed):
+    specs = [
+        PlayerSpec("a", "100", "balanced"),
+        PlayerSpec("b", "75", "aggressive"),
+        PlayerSpec("c", "125", "calling_station"),
+        PlayerSpec("d", "50", "tight"),
+    ]
+    result = simulate_hand(specs, seed=seed, big_blind=1, small_blind="0.5")
+    starting = sum((player.stack for player in specs), Decimal("0"))
+    ending = sum((player.ending_stack for player in result.players), Decimal("0"))
+    paid = sum((player.payout for player in result.players), Decimal("0"))
+    assert ending == starting
+    assert paid == result.pot
+    assert sum((player.net for player in result.players), Decimal("0")) == 0
+
+
+def test_table_simulator_exposes_defensive_stack_snapshot():
+    table = TableSimulator(players("balanced", "tight"), seed=10)
+    snapshot = table.stacks
+    snapshot["p0"] = Decimal("999")
+    assert table.stacks["p0"] == Decimal("100")

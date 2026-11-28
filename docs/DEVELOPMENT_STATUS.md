@@ -16,7 +16,8 @@
 - E1 Session Manager: offline session lifecycle, cash-game/stakes labels, buy-ins and rebuys, cash-outs, session profit/loss, duration, hourly rate, and bankroll accounting using Decimal monetary values. Active buy-ins reduce available bankroll; only closed sessions contribute realized profit/loss.
 - E2 Statistics & Performance: post-session profit/loss, ROI, profit per hour, BB/100, per-stake breakdowns, and chronological bankroll curve. BB/100 is withheld when stakes or big-blind values are mixed, avoiding misleading cross-limit aggregation.
 - F1 Hold'em Simulator: reproducible offline multiway hands for 2–9 profile-driven agents; seeded dealing, blinds, street progression, fold/check/call/bet decisions, showdown evaluation, split pots, persistent stacks, and chip-conservation tests.
-- F2 Advanced Betting Engine: no-limit bets and raises, minimum-raise sizing, multiple raise rounds, short all-in raises, raise-reopening tracking, and layered side-pot settlement. Rake, antes and tournament structures remain out of scope. The simulator has no live-site integration.
+- F2 Advanced Betting Engine: no-limit bets and multiple raises, minimum-raise sizing, short all-in raises, raise-reopening tracking, layered side pots, and per-player antes. Rake and live-site integration remain out of scope.
+- F3 Tournament Engine: offline Sit & Go and multi-table tournament orchestration for 2–81 agents, balanced tables of 2–9 players, scheduled blind/ante levels, elimination tracking, simultaneous-bust ordering, configurable prize-pool payouts, and exact ICM expected payouts using subset dynamic programming (up to 18 remaining players).
 - GitHub Actions regression workflow: active on Python 3.12; updated to Node 24-compatible action releases.
 
 ## Test evidence
@@ -36,11 +37,13 @@
 - GitHub Actions run 46192841104: full regression suite after F1 Hold'em Simulator and 40 seeded chip-conservation scenarios on Ubuntu with Python 3.12.16: **379 passed in 2.38s**.
 - GitHub Actions run 46192968726: full regression suite after F2 no-limit betting, multi-raise scenarios, short-stack constraints and side-pot tests on Ubuntu with Python 3.12.16: **413 passed in 3.23s**.
 - GitHub Actions run 46193024733: final F2 regression after preventing bets into opponents who are already all-in: **413 passed in 2.38s** on Ubuntu with Python 3.12.16.
-- No pytest or Python test-file warnings in the latest F2 run.
+- GitHub Actions run 46193161540: F3 ante, blind-level, tournament payout and ICM tests: **423 passed in 1.93s** on Ubuntu with Python 3.12.16.
+- GitHub Actions run 46193232065: final F3 regression including multi-table balancing and a complete 10-player MTT lifecycle: **425 passed in 3.43s** on Ubuntu with Python 3.12.16.
+- No pytest or Python test-file warnings in the latest F3 run.
 
 ## Not yet implemented
 
-Rake, antes, tournament structures, offline vision pipeline, model dataset/training, advanced behavioral analytics and desktop packaging.
+Rake, advanced behavioral analytics, offline vision pipeline, model dataset/training, desktop packaging, and tournament-specific satellite features such as bounty/PKO, re-entry, late registration, table draw history and final-table deal modeling.
 
 ## QA gate
 

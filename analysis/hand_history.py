@@ -306,7 +306,7 @@ def _parse_hand(block: str, source_index: int) -> ImportedHand:
             continue
 
         collected_match = re.match(
-            r"(.+?) collected \$?(\d+(?:\.\d+)?) from pot",
+            r"(.+?) collected \$?(\d+(?:\.\d+)?) from (?:(?:main|side) )?pot",
             stripped,
             re.I,
         )

@@ -51,7 +51,7 @@ def test_preflop_three_bet_four_bet_and_fold_to_three_bet_denominators():
 
     frank = players["Frank"]
     assert frank.three_bet == type(frank.three_bet)(1, 1)
-    assert frank.three_bet.value == 0.5
+    assert frank.three_bet.value == 1.0
     assert frank.four_bet == type(frank.four_bet)(0, 0)
     assert frank.fold_to_three_bet.opportunities == 0
 
@@ -195,9 +195,9 @@ def test_checking_flop_is_a_missed_cbet_opportunity():
 
 
 def test_side_pot_collection_is_included_in_realized_net():
-    text = HAND_1.replace(
-        "Alice collected $0.03 from pot",
-        "Alice collected $0.03 from side pot",
+    text = HAND.replace(
+        "*** SUMMARY ***",
+        "Frank collected $1.20 from side pot\\n*** SUMMARY ***",
     )
     hand = import_pokerstars_text(text).hands[0]
-    assert hand.collected == (("Alice", Decimal("0.03")),)
+    assert hand.collected == (("Frank", Decimal("1.20")),)

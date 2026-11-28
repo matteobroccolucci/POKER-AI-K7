@@ -38,7 +38,8 @@
 - GitHub Actions run 46192968726: full regression suite after F2 no-limit betting, multi-raise scenarios, short-stack constraints and side-pot tests on Ubuntu with Python 3.12.16: **413 passed in 3.23s**.
 - GitHub Actions run 46193024733: final F2 regression after preventing bets into opponents who are already all-in: **413 passed in 2.38s** on Ubuntu with Python 3.12.16.
 - GitHub Actions run 46193161540: F3 ante, blind-level, tournament payout and ICM tests: **423 passed in 1.93s** on Ubuntu with Python 3.12.16.
-- GitHub Actions run 46193232065: final F3 regression including multi-table balancing and a complete 10-player MTT lifecycle: **425 passed in 3.43s** on Ubuntu with Python 3.12.16.
+- GitHub Actions run 46193232065: F3 regression including multi-table balancing and a complete 10-player MTT lifecycle: **425 passed in 3.43s** on Ubuntu with Python 3.12.16.
+- GitHub Actions run 46193311189: final F3 regression after exporting the public simulation API and testing its imports: **426 passed in 1.86s** on Ubuntu with Python 3.12.16.
 - No pytest or Python test-file warnings in the latest F3 run.
 
 ## Not yet implemented

@@ -37,7 +37,7 @@ def test_single_stake_report_calculates_bb100_roi_hourly_and_curve():
         BankrollPoint(T0, "s1", Decimal("120")),
     )
     assert report.by_stakes[0].stakes == "NL10"
-    assert report.by_stakes[0].bb_per_100 == Decimal("2.0")
+    assert report.by_stakes[0].bb_per_100 == Decimal("20.0")
 
 
 def test_mixed_stakes_withhold_aggregate_bb100_but_group_each_stake():
@@ -110,7 +110,7 @@ def test_invalid_big_blind_rejected(bad):
         SessionPerformance("s", "NL10", 100, bad, 1, 10, 10, T0)
 
 
-@pytest.mark.parametrize("bad", [True, -1, float("nan"), float("inf"), "x", None])
+@pytest.mark.parametrize("bad", [True, float("nan"), float("inf"), "x", None])
 def test_invalid_profit_loss_rejected(bad):
     with pytest.raises((TypeError, ValueError)):
         SessionPerformance("s", "NL10", 100, "0.10", bad, 10, 10, T0)

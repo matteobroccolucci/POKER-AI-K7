@@ -50,7 +50,7 @@ def test_decision_engine_can_recommend_raise_with_fold_equity():
     result = analyze_decision(
         fixed_range("As", "Ad"),
         fixed_range("Kh", "Kc"),
-        cards("2s", "7d", "9c", "Jh", "Qs"),
+        cards("2s", "7d", "9c", "Jh", "Ks"),
         pot=100,
         call_amount=25,
         raise_amount=50,
@@ -87,9 +87,9 @@ def test_decision_engine_respects_seeded_range_equity():
 
 def test_equal_ev_prefers_fold_to_avoid_extra_variance():
     result = analyze_decision(
-        fixed_range("As", "Ad"),
-        fixed_range("Kh", "Kc"),
-        cards("2s", "7d", "9c", "Jh", "Ks"),
+        fixed_range("2s", "3d"),
+        fixed_range("4c", "5h"),
+        cards("As", "Ks", "Qs", "Js", "Ts"),
         pot=100,
         call_amount=100,
         iterations=100,

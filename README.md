@@ -37,7 +37,7 @@ vision/         offline synthetic-table image processing
 
 The initial importer supports PokerStars text exports for No-Limit Hold'em. It extracts hand IDs, blind metadata, seats/stacks, button, hero cards, board streets, betting actions, uncalled returns, collected pots, total pot and rake. It can summarize VPIP/PFR, realized net results and statistics by table position.
 
-See [the G1 import guide](docs/HAND_HISTORY_IMPORT.md) and the implementation in [analysis/hand_history.py](analysis/hand_history.py).
+See [the G1 import guide](docs/HAND_HISTORY_IMPORT.md), [G2 advanced analysis guide](docs/ADVANCED_HAND_ANALYSIS.md), and the implementations in [analysis/hand_history.py](analysis/hand_history.py) and [analysis/advanced_hand_analysis.py](analysis/advanced_hand_analysis.py).
 
 ## Development and quality
 

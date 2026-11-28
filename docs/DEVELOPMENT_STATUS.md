@@ -11,6 +11,7 @@
 - C1 Range Engine: weighted two-card combinations, expansion of standard pair/suited/offsuit/any-suitedness notation and plus ranges, comma-separated range parsing with optional weights, and card-blocker filtering.
 - C2 Range-vs-Range Equity: Monte Carlo heads-up equity between two weighted ranges. Compatible combo pairs are sampled proportionally to the product of their weights; board blockers are applied before pairing, ties split the pot, and results include win/tie/loss frequencies, standard error, and a confidence interval.
 - C3 EV Engine: incremental EV for fold, call, and raise decisions; supports fold equity, called equity, percentage rake and rake caps, break-even equity, numeric validation, and EV-based action ranking. Raise EV uses a simplified equal-effective-raise model.
+- D1 Decision Engine: integrates weighted range-vs-range equity with pot odds and fold/call/optional-raise EV; returns a seeded equity estimate, confidence interval, required equity, candidate EVs, and an EV-ranked recommendation. The raise model retains the documented equal-effective-raise assumption.
 - GitHub Actions regression workflow: active on Python 3.12; updated to Node 24-compatible action releases.
 
 ## Test evidence
@@ -23,6 +24,7 @@
 - GitHub Actions run 46191957181: full regression suite after C1 Range Engine on Ubuntu with Python 3.12.16: **179 passed in 1.37s**.
 - GitHub Actions run 46192073138: full regression suite after C2 Range-vs-Range Equity on Ubuntu with Python 3.12.16: **201 passed in 2.17s**.
 - GitHub Actions run 46192170996: full regression suite after C3 EV Engine on Ubuntu with Python 3.12.16: **225 passed in 2.13s**.
+- GitHub Actions run 46192257571: full regression suite after D1 Decision Engine on Ubuntu with Python 3.12.16: **237 passed in 2.05s**.
 - No pytest or Python test-file warnings in the latest C2 run.
 - Earlier local Windows run before A1 hardening: 39 passed. Updated revisions have not yet been re-tested locally on Windows.
 

@@ -15,7 +15,8 @@
 - D2 Decision History & Hand Review: immutable per-hand decision records, duplicate-safe in-memory history, street-filtered summaries, realized net results, selected and best modeled EV, action counts, recommendation adherence, and decision-regret aggregation. Review is offline and does not connect to or inspect live poker tables.
 - E1 Session Manager: offline session lifecycle, cash-game/stakes labels, buy-ins and rebuys, cash-outs, session profit/loss, duration, hourly rate, and bankroll accounting using Decimal monetary values. Active buy-ins reduce available bankroll; only closed sessions contribute realized profit/loss.
 - E2 Statistics & Performance: post-session profit/loss, ROI, profit per hour, BB/100, per-stake breakdowns, and chronological bankroll curve. BB/100 is withheld when stakes or big-blind values are mixed, avoiding misleading cross-limit aggregation.
-- F1 Hold'em Simulator: reproducible offline multiway hands for 2–9 profile-driven agents; seeded dealing, blinds, preflop/flop/turn/river progression, fold/check/call/single-bet decisions, showdown evaluation, split pots, persistent stacks across simulated hands, and chip-conservation tests. Current v1 intentionally supports at most one bet per street (no re-raises), with no rake, antes, tournament logic or live-site integration.
+- F1 Hold'em Simulator: reproducible offline multiway hands for 2–9 profile-driven agents; seeded dealing, blinds, street progression, fold/check/call/bet decisions, showdown evaluation, split pots, persistent stacks, and chip-conservation tests.
+- F2 Advanced Betting Engine: no-limit bets and raises, minimum-raise sizing, multiple raise rounds, short all-in raises, raise-reopening tracking, and layered side-pot settlement. Rake, antes and tournament structures remain out of scope. The simulator has no live-site integration.
 - GitHub Actions regression workflow: active on Python 3.12; updated to Node 24-compatible action releases.
 
 ## Test evidence
@@ -33,12 +34,12 @@
 - GitHub Actions run 46192518390: full regression suite after E1 Session Manager on Ubuntu with Python 3.12.16: **290 passed in 2.07s**.
 - GitHub Actions run 46192661236: full regression suite after E2 Statistics & Performance and QA fixes on Ubuntu with Python 3.12.16: **321 passed in 2.08s**.
 - GitHub Actions run 46192841104: full regression suite after F1 Hold'em Simulator and 40 seeded chip-conservation scenarios on Ubuntu with Python 3.12.16: **379 passed in 2.38s**.
-- No pytest or Python test-file warnings in the latest C2 run.
-- Earlier local Windows run before A1 hardening: 39 passed. Updated revisions have not yet been re-tested locally on Windows.
+- GitHub Actions run 46192968726: full regression suite after F2 no-limit betting, multi-raise scenarios, short-stack constraints and side-pot tests on Ubuntu with Python 3.12.16: **413 passed in 3.23s**.
+- No pytest or Python test-file warnings in the latest F2 run.
 
-## Not yet restored
+## Not yet implemented
 
-Advanced betting rules (re-raises, side-pot edge cases, antes and tournament structures), offline vision pipeline, model dataset/training, behavioral analytics and desktop packaging.
+Rake, antes, tournament structures, offline vision pipeline, model dataset/training, advanced behavioral analytics and desktop packaging.
 
 ## QA gate
 

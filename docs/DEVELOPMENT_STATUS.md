@@ -18,6 +18,7 @@
 - F1 Hold'em Simulator: reproducible offline multiway hands for 2–9 profile-driven agents; seeded dealing, blinds, street progression, fold/check/call/bet decisions, showdown evaluation, split pots, persistent stacks, and chip-conservation tests.
 - F2 Advanced Betting Engine: no-limit bets and multiple raises, minimum-raise sizing, short all-in raises, raise-reopening tracking, layered side pots, and per-player antes. Rake and live-site integration remain out of scope.
 - F3 Tournament Engine: offline Sit & Go and multi-table tournament orchestration for 2–81 agents, balanced tables of 2–9 players, scheduled blind/ante levels, elimination tracking, simultaneous-bust ordering, configurable prize-pool payouts, and exact ICM expected payouts using subset dynamic programming (up to 18 remaining players).
+- G1 Hand History Importer: offline PokerStars No-Limit Hold'em text parser. Extracts hand IDs, blind metadata, seats/stacks, button, hero cards, board streets, betting actions, uncalled returns, collected pots, total pot and rake. Adds strict/lenient import modes and player/position summaries for VPIP, PFR and realized net results. No live client access or in-game assistance.
 - GitHub Actions regression workflow: active on Python 3.12; updated to Node 24-compatible action releases.
 
 ## Test evidence
@@ -40,11 +41,12 @@
 - GitHub Actions run 46193161540: F3 ante, blind-level, tournament payout and ICM tests: **423 passed in 1.93s** on Ubuntu with Python 3.12.16.
 - GitHub Actions run 46193232065: F3 regression including multi-table balancing and a complete 10-player MTT lifecycle: **425 passed in 3.43s** on Ubuntu with Python 3.12.16.
 - GitHub Actions run 46193311189: final F3 regression after exporting the public simulation API and testing its imports: **426 passed in 1.86s** on Ubuntu with Python 3.12.16.
-- No pytest or Python test-file warnings in the latest F3 run.
+- GitHub Actions run 46193797130: G1 parser, action accounting, uncalled returns, multi-pot collections, strict/lenient imports, VPIP/PFR, position mapping and format-boundary tests: **440 passed in 3.40s** on Ubuntu with Python 3.12.16.
+- No pytest or Python test-file warnings in the latest G1 run.
 
 ## Not yet implemented
 
-Rake, advanced behavioral analytics, offline vision pipeline, model dataset/training, desktop packaging, and tournament-specific satellite features such as bounty/PKO, re-entry, late registration, table draw history and final-table deal modeling.
+Rake, all-in-adjusted EV analysis, advanced behavioral analytics, offline vision pipeline, model dataset/training, desktop packaging, and tournament-specific satellite features such as bounty/PKO, re-entry, late registration, table draw history and final-table deal modeling.
 
 ## QA gate
 

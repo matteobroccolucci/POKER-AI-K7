@@ -244,7 +244,6 @@ def _parse_hand(block: str, source_index: int) -> ImportedHand:
         if table_match:
             table_name = table_match.group(1)
             max_seats = int(table_match.group(2))
-            continue
         button_match = re.search(r"Seat #(\d+) is the button", stripped, re.I)
         if button_match:
             button_seat = int(button_match.group(1))

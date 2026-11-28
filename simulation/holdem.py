@@ -1,4 +1,4 @@
-"""Offline Texas Hold'em hand simulator (one wager per street, no re-raises)."""
+"""Offline Texas Hold'em simulator with no-limit betting and side pots."""
 
 from dataclasses import dataclass
 from decimal import Decimal
@@ -113,6 +113,8 @@ def _choose_action(
     street: str,
     rng: random.Random,
     bet_available: bool,
+    can_raise: bool,
+    min_raise: Decimal,
 ) -> str:
     strength = _hand_strength(player, board)
     price = float(to_call / (pot + to_call)) if pot + to_call > 0 else 0.0
@@ -120,37 +122,44 @@ def _choose_action(
 
     if profile == "random":
         if to_call > 0:
+            if can_raise and player.stack >= to_call + min_raise and rng.random() < 0.08:
+                return "raise"
             return "call" if rng.random() < 0.58 else "fold"
         return "bet" if bet_available and rng.random() < 0.25 else "check"
 
     fold_threshold = {
-        "tight": 0.36,
-        "balanced": 0.25,
-        "aggressive": 0.13,
-        "calling_station": 0.07,
+        "tight": 0.36, "balanced": 0.25,
+        "aggressive": 0.13, "calling_station": 0.07,
     }[profile]
     price_tolerance = {
-        "tight": 0.85,
-        "balanced": 1.05,
-        "aggressive": 1.25,
-        "calling_station": 1.6,
+        "tight": 0.85, "balanced": 1.05,
+        "aggressive": 1.25, "calling_station": 1.6,
     }[profile]
     if to_call > 0:
         if strength < fold_threshold or price > strength * price_tolerance:
             return "fold"
+        raise_threshold = {
+            "tight": 0.91, "balanced": 0.83,
+            "aggressive": 0.66, "calling_station": 0.97,
+        }[profile]
+        raise_frequency = {
+            "tight": 0.12, "balanced": 0.22,
+            "aggressive": 0.48, "calling_station": 0.04,
+        }[profile]
+        if (
+            can_raise and player.stack >= to_call + min_raise
+            and strength >= raise_threshold and rng.random() < raise_frequency
+        ):
+            return "raise"
         return "call"
 
     bet_threshold = {
-        "tight": 0.78,
-        "balanced": 0.68,
-        "aggressive": 0.52,
-        "calling_station": 0.90,
+        "tight": 0.78, "balanced": 0.68,
+        "aggressive": 0.52, "calling_station": 0.90,
     }[profile]
     bet_frequency = {
-        "tight": 0.45,
-        "balanced": 0.60,
-        "aggressive": 0.88,
-        "calling_station": 0.20,
+        "tight": 0.45, "balanced": 0.60,
+        "aggressive": 0.88, "calling_station": 0.20,
     }[profile]
     if bet_available and strength >= bet_threshold and rng.random() < bet_frequency:
         return "bet"
@@ -199,9 +208,9 @@ def simulate_hand(
 ) -> HandResult:
     """Simulate a single hand with profile-driven agents, offline only.
 
-    Version 1 intentionally limits each street to one bet and calls/folds
-    thereafter; re-raises, tournament antes, rake and live-site integration
-    are not modeled. Side-pot layers and split pots are settled at showdown.
+    Supports no-limit bets/raises, short all-in raises, reopening rules,
+    side-pot layers and split pots. Tournament antes, rake and live-site
+    integration are not modeled. This is an offline training simulator.
     """
     if not isinstance(players, Sequence) or isinstance(players, (str, bytes)):
         raise TypeError("players must be a sequence of PlayerSpec objects")
@@ -257,12 +266,14 @@ def simulate_hand(
     post_blind(big_index, bb, "big_blind")
 
     def betting_round(street: str, first_index: int, current_bet: Decimal) -> None:
-        bet_available = current_bet == 0
+        min_raise = bb
         pending = [
             (first_index + offset) % len(states)
             for offset in range(len(states))
             if states[(first_index + offset) % len(states)].can_act
         ]
+        acted_since_full_raise: set[int] = set()
+
         while pending:
             index = pending.pop(0)
             player = states[index]
@@ -270,30 +281,63 @@ def simulate_hand(
                 continue
             to_call = max(Decimal("0"), current_bet - player.street_committed)
             pot = sum((item.committed for item in states), Decimal("0"))
+            bet_available = current_bet == 0
+            can_raise = (
+                index not in acted_since_full_raise
+                and player.stack > to_call
+                and any(
+                    other_index != index and other.can_act
+                    for other_index, other in enumerate(states)
+                )
+            )
             action = _choose_action(
-                player, board, to_call, pot, street, rng, bet_available
+                player, board, to_call, pot, street, rng,
+                bet_available, can_raise, min_raise,
             )
             paid = Decimal("0")
+
             if action == "fold":
                 player.folded = True
-            elif action == "call":
-                paid = min(player.stack, to_call)
-            elif action == "bet":
-                paid = min(player.stack, max(bb, pot * Decimal("0.5")))
-                bet_available = False
-                current_bet = player.street_committed + paid
-                # Everyone else who can respond gets one decision against the bet.
-                pending = [
-                    (index + offset) % len(states)
-                    for offset in range(1, len(states))
-                    if states[(index + offset) % len(states)].can_act
-                ]
             elif action == "check":
                 pass
+            elif action == "call":
+                paid = min(player.stack, to_call)
+            elif action in {"bet", "raise"}:
+                if action == "bet":
+                    desired = max(bb, pot * Decimal("0.5"))
+                    paid = min(player.stack, desired)
+                    new_bet = player.street_committed + paid
+                    raise_size = new_bet - current_bet
+                else:
+                    desired_raise = max(min_raise, pot * Decimal("0.5"))
+                    paid = min(player.stack, to_call + desired_raise)
+                    new_bet = player.street_committed + paid
+                    raise_size = new_bet - current_bet
+
+                if paid <= to_call and action == "raise":
+                    action = "call"
+                    paid = min(player.stack, to_call)
+                else:
+                    current_bet = new_bet
+                    full_raise = raise_size >= min_raise
+                    if full_raise:
+                        min_raise = raise_size
+                        acted_since_full_raise = {index}
+                    else:
+                        acted_since_full_raise.add(index)
+                    pending = [
+                        (index + offset) % len(states)
+                        for offset in range(1, len(states))
+                        if states[(index + offset) % len(states)].can_act
+                        and states[(index + offset) % len(states)].street_committed < current_bet
+                    ]
+
             player.stack -= paid
             player.committed += paid
             player.street_committed += paid
             actions.append(ActionRecord(player.spec.player_id, street, action, paid))
+            acted_since_full_raise.add(index)
+
             if sum(not item.folded for item in states) <= 1:
                 return
 

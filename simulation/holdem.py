@@ -281,7 +281,10 @@ def simulate_hand(
                 continue
             to_call = max(Decimal("0"), current_bet - player.street_committed)
             pot = sum((item.committed for item in states), Decimal("0"))
-            bet_available = current_bet == 0
+            bet_available = current_bet == 0 and any(
+                other_index != index and other.can_act
+                for other_index, other in enumerate(states)
+            )
             can_raise = (
                 index not in acted_since_full_raise
                 and player.stack > to_call

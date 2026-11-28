@@ -124,6 +124,7 @@ def calculate_range_equity(
     first, compatible_rows, joint_masses = _prepare_joint_range(
         first_range, second_range, community
     )
+    first_index = {combo.cards: index for index, combo in enumerate(first)}
     rng = random.Random(seed)
     known_board = set(community)
     deck = tuple(
@@ -140,7 +141,7 @@ def calculate_range_equity(
 
     for trial in range(1, iterations + 1):
         first_combo = rng.choices(first, weights=joint_masses, k=1)[0]
-        row_index = first.index(first_combo)
+        row_index = first_index[first_combo.cards]
         opponent_options = compatible_rows[row_index]
         second_combo = rng.choices(
             opponent_options,

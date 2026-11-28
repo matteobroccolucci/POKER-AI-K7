@@ -128,7 +128,11 @@ def test_low_sample_is_reported_without_creating_a_leak_finding():
         three_bet=Rate(0, 3),
         fold_to_three_bet=Rate(3, 3),
     )
-    report = find_leaks(_analysis(player), include_positions=False)
+    report = find_leaks(
+        _analysis(player),
+        thresholds=LeakThresholds(min_postflop_opportunities=100),
+        include_positions=False,
+    )
     assert report.findings == ()
     assert any("25/100" in item for item in report.insufficient_sample)
     assert any("3/30" in item for item in report.insufficient_sample)
@@ -142,6 +146,16 @@ def test_zero_opportunity_metrics_are_not_flagged():
         fold_to_three_bet=Rate(0, 0),
         flop_cbet=Rate(0, 0),
         fold_to_flop_cbet=Rate(0, 0),
+        afq=None,
+    )
+    player = AdvancedPlayerSummary(
+        **{
+            **player.__dict__,
+            "streets": tuple(
+                StreetActionSummary(street, 0, 0, 0, 0, 0)
+                for street in ("preflop", "flop", "turn", "river")
+            ),
+        }
     )
     report = find_leaks(_analysis(player), include_positions=False)
     assert report.findings == ()

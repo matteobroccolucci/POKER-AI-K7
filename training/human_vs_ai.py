@@ -465,6 +465,9 @@ class HumanVsAITable:
                 self._message = "Il tuo turno"
                 return
             actor = self._seat(actor_id)
+            if not actor.active:
+                self._pending.pop(0)
+                continue
             self._ai_act(actor)
         return
 

@@ -18,7 +18,8 @@ Offline-first Texas Hold'em training, simulation, and post-session analysis proj
 - G6 offline Dashboard: builds a responsive, self-contained HTML dashboard with SVG bankroll and session-result charts, key metrics, stake/session tables, and optional coaching recommendations.
 - H1 Training Table: adds a seeded offline table controller for 2–9 simulated agents, persistent stacks, single-hand/batch progression, reset and responsive HTML hand viewer.
 - H2 Human vs AI: turn-based manual seat against 1–8 opponents, with no-limit actions, side pots, hidden opponent cards, and a localhost-only browser UI.
-- H3 Strategic AI: seeded Monte Carlo equity and call-EV-informed opponent decisions, three computation levels, and SNG/MTT stage context for offline training. Bubble/final-table adjustments are heuristic, not full ICM.
+- H3 Strategic AI: seeded Monte Carlo equity and call-EV-informed opponent decisions, three computation levels, and SNG/MTT stage context for offline training.
+- H4 Tournament Training: human-playable 2–9 player SNGs and 2–81 player MTTs, round-based AI-only parallel tables, table rebalancing, blind/ante levels, eliminations, payouts, localhost UI, and bounded ICM-aware calls at fields of nine or fewer (with documented pro-rata pot-allocation approximation).
 - Future work: offline card recognition, behavioral analytics, richer opponent models, and desktop packaging.
 
 ## Safety and platform boundaries
@@ -36,7 +37,7 @@ engine/         poker rules, cards, equity, ranges, EV
 reports/        generated reports (not committed)
 simulation/     cash-game, no-limit, tournament and ICM simulation
 tests/          unit and regression tests
-training/       offline training controller, human-vs-AI engine and localhost web app
+training/       offline training controller, human-vs-AI engine, tournament session and localhost web apps
 vision/         offline synthetic-table image processing
 ```
 
@@ -44,7 +45,7 @@ vision/         offline synthetic-table image processing
 
 The initial importer supports PokerStars text exports for No-Limit Hold'em. It extracts hand IDs, blind metadata, seats/stacks, button, hero cards, board streets, betting actions, uncalled returns, collected pots, total pot and rake. It can summarize VPIP/PFR, realized net results and statistics by table position.
 
-See [the G1 import guide](docs/HAND_HISTORY_IMPORT.md), [G2 advanced analysis guide](docs/ADVANCED_HAND_ANALYSIS.md), [G3 Leak Finder guide](docs/LEAK_FINDER.md), and the implementations in [analysis/hand_history.py](analysis/hand_history.py), [analysis/advanced_hand_analysis.py](analysis/advanced_hand_analysis.py),  [G4 Poker Coach guide](docs/POKER_COACH.md), [G5 Report Generator guide](docs/POKER_REPORT.md), and [analysis/poker_report.py](analysis/poker_report.py). See the [G6 Dashboard guide](docs/DASHBOARD.md) and [dashboard generator](analysis/dashboard.py), plus the [H1 Training Table guide](docs/TRAINING_TABLE.md), [H2 Human vs AI guide](docs/HUMAN_VS_AI.md), [human-vs-AI engine](training/human_vs_ai.py), and [localhost web app](training/web_app.py), and the [H3 strategic AI guide](docs/AI_STRATEGY.md).
+See [the G1 import guide](docs/HAND_HISTORY_IMPORT.md), [G2 advanced analysis guide](docs/ADVANCED_HAND_ANALYSIS.md), [G3 Leak Finder guide](docs/LEAK_FINDER.md), and the implementations in [analysis/hand_history.py](analysis/hand_history.py), [analysis/advanced_hand_analysis.py](analysis/advanced_hand_analysis.py),  [G4 Poker Coach guide](docs/POKER_COACH.md), [G5 Report Generator guide](docs/POKER_REPORT.md), and [analysis/poker_report.py](analysis/poker_report.py). See the [G6 Dashboard guide](docs/DASHBOARD.md) and [dashboard generator](analysis/dashboard.py), plus the [H1 Training Table guide](docs/TRAINING_TABLE.md), [H2 Human vs AI guide](docs/HUMAN_VS_AI.md), [human-vs-AI engine](training/human_vs_ai.py), and [localhost web app](training/web_app.py), and the [H3 strategic AI guide](docs/AI_STRATEGY.md), [H4 tournament training guide](docs/TOURNAMENT_TRAINING.md), and [tournament session manager](training/tournament_session.py).
 
 ## Development and quality
 

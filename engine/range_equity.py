@@ -8,7 +8,7 @@ from statistics import NormalDist
 from typing import Sequence
 
 from engine.cards import Card, SUITS, validate_cards
-from engine.hand_evaluator import evaluate_hand
+from engine.hand_evaluator import evaluate_hand_score
 from engine.ranges import HandRange, WeightedCombo
 
 
@@ -194,8 +194,8 @@ def calculate_range_equity(
             # River equity needs no runout or per-trial deck filtering.
             final_board = community
 
-        first_score = evaluate_hand((*first_combo.cards, *final_board)).score
-        second_score = evaluate_hand((*second_combo.cards, *final_board)).score
+        first_score = evaluate_hand_score((*first_combo.cards, *final_board))
+        second_score = evaluate_hand_score((*second_combo.cards, *final_board))
 
         if first_score > second_score:
             wins += 1

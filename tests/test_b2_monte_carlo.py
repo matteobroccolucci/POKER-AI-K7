@@ -214,8 +214,8 @@ def test_adaptive_sampling_is_reproducible():
         ({"decision_threshold": True}, "decision_threshold"),
         ({"decision_threshold": 0.5, "min_iterations": 0}, "min_iterations"),
         ({"decision_threshold": 0.5, "min_iterations": 11}, "min_iterations"),
-        ({"decision_threshold": 0.5, "batch_size": 0}, "batch_size"),
-        ({"decision_threshold": 0.5, "batch_size": True}, "batch_size"),
+        ({"decision_threshold": 0.5, "min_iterations": 5, "batch_size": 0}, "batch_size"),
+        ({"decision_threshold": 0.5, "min_iterations": 5, "batch_size": True}, "batch_size"),
     ],
 )
 def test_adaptive_sampling_parameters_are_validated(kwargs, error):

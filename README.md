@@ -16,6 +16,7 @@ Offline-first Texas Hold'em training, simulation, and post-session analysis proj
 - G4 offline Poker Coach: prioritizes G3 findings and converts them into post-session study topics, drills, and progress checks.
 - G5 offline Report Generator: combines E2 session performance and optional G4 coaching into Markdown reports, stake breakdowns, recent-session tables, and descriptive comparison of the latest two sessions.
 - G6 offline Dashboard: builds a responsive, self-contained HTML dashboard with SVG bankroll and session-result charts, key metrics, stake/session tables, and optional coaching recommendations.
+- H1 Training Table: adds a seeded offline table controller for 2–9 simulated agents, persistent stacks, single-hand/batch progression, reset and responsive HTML hand viewer.
 - Future work: synthetic training-table rendering, offline card recognition, behavioral analytics, and desktop packaging.
 
 ## Safety and platform boundaries
@@ -33,7 +34,7 @@ engine/         poker rules, cards, equity, ranges, EV
 reports/        generated reports (not committed)
 simulation/     cash-game, no-limit, tournament and ICM simulation
 tests/          unit and regression tests
-training/       standalone training-table simulator and coach
+training/       offline training-table controller and HTML viewer
 vision/         offline synthetic-table image processing
 ```
 
@@ -41,7 +42,7 @@ vision/         offline synthetic-table image processing
 
 The initial importer supports PokerStars text exports for No-Limit Hold'em. It extracts hand IDs, blind metadata, seats/stacks, button, hero cards, board streets, betting actions, uncalled returns, collected pots, total pot and rake. It can summarize VPIP/PFR, realized net results and statistics by table position.
 
-See [the G1 import guide](docs/HAND_HISTORY_IMPORT.md), [G2 advanced analysis guide](docs/ADVANCED_HAND_ANALYSIS.md), [G3 Leak Finder guide](docs/LEAK_FINDER.md), and the implementations in [analysis/hand_history.py](analysis/hand_history.py), [analysis/advanced_hand_analysis.py](analysis/advanced_hand_analysis.py),  [G4 Poker Coach guide](docs/POKER_COACH.md), [G5 Report Generator guide](docs/POKER_REPORT.md), and [analysis/poker_report.py](analysis/poker_report.py). See the [G6 Dashboard guide](docs/DASHBOARD.md) and [dashboard generator](analysis/dashboard.py).
+See [the G1 import guide](docs/HAND_HISTORY_IMPORT.md), [G2 advanced analysis guide](docs/ADVANCED_HAND_ANALYSIS.md), [G3 Leak Finder guide](docs/LEAK_FINDER.md), and the implementations in [analysis/hand_history.py](analysis/hand_history.py), [analysis/advanced_hand_analysis.py](analysis/advanced_hand_analysis.py),  [G4 Poker Coach guide](docs/POKER_COACH.md), [G5 Report Generator guide](docs/POKER_REPORT.md), and [analysis/poker_report.py](analysis/poker_report.py). See the [G6 Dashboard guide](docs/DASHBOARD.md) and [dashboard generator](analysis/dashboard.py), plus the [H1 Training Table guide](docs/TRAINING_TABLE.md) and [training controller](training/table.py).
 
 ## Development and quality
 

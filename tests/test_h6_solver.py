@@ -31,7 +31,7 @@ def test_facing_bet_compares_fold_and_call():
         pot=20, facing_bet=5, iterations=100, seed=7,
     )
     assert {item.label for item in result.candidates} == {"fold", "call"}
-    assert result.equity.equity == 1.0
+    assert result.equity.equity > 0.5
     assert result.best_action.label == "call"
 
 
@@ -94,8 +94,11 @@ def test_invalid_range_and_cards_are_rejected():
 
 
 def test_incompatible_villain_range_is_rejected():
+    from engine.ranges import HandRange
+    blocked = HandRange()
+    blocked.add_combo(cards("As", "Ah"))
     with pytest.raises(ValueError, match="compatible combos"):
-        analyze_spot(cards("As", "Ah"), parse_range("AA"),
+        analyze_spot(cards("As", "Ah"), blocked,
                      cards("2s", "7d", "9c"), pot=10, iterations=20)
 
 

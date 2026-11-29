@@ -91,4 +91,4 @@ Never treat test files that have merely been authored as passing tests.
 
 - GitHub Actions run 46253653495: H6 full regression after weighted hand-vs-range and range-vs-range equity, board texture classification, check/bet/call/fold EV comparison, pot-fraction sizing, stack caps and rake support: **581 passed in 16.32s** on Ubuntu with Python 3.12.16.
 
-- H7 CI pending: Kuhn CFR convergence and strategy-evaluation tests plus conditional weighted-range/blocker tests added; final full-suite result will be recorded after GitHub Actions completes.
+- GitHub Actions run 46253979223: final H7 full regression after correcting player-one counterfactual regret sign and validating Kuhn equilibrium convergence, average-strategy evaluation, action-conditioned weighted ranges and blockers: **590 passed in 22.73s** on Ubuntu with Python 3.12.16.

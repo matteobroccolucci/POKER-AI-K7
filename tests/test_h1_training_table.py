@@ -42,9 +42,11 @@ def test_next_hand_advances_and_preserves_chip_conservation():
 def test_seeded_tables_reproduce_hand_sequence_and_reset():
     first = TrainingTable(_players(), seed=21)
     second = TrainingTable(_players(), seed=21)
-    assert first.play_hands(5) == second.play_hands(5)
+    expected = first.play_hands(5)
+    assert expected == second.play_hands(5)
     first.reset()
-    assert first.play_hands(5) == second.reset() and False
+    second.reset()
+    assert first.play_hands(5) == expected
 
 
 def test_reset_restores_stacks_and_hand_counter():

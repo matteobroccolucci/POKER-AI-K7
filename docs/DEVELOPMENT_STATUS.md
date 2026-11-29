@@ -47,7 +47,7 @@
 - GitHub Actions run 46193797130: G1 parser, action accounting, uncalled returns, multi-pot collections, strict/lenient imports, VPIP/PFR, position mapping and format-boundary tests: **440 passed in 3.40s** on Ubuntu with Python 3.12.16.
 - GitHub Actions run 46194243727: full regression after G2 preflop, postflop, position, c-bet, fold-to-c-bet and edge-case tests: **456 passed in 3.55s** on Ubuntu with Python 3.12.16.
 - GitHub Actions run 46194591853: full regression after G3 Leak Finder signals, custom thresholds, player/position separation, minimum-sample gates, zero-denominator handling and invalid-input tests: **465 passed in 1.88s** on Ubuntu with Python 3.12.16.
-- GitHub Actions run 46248824843: full regression after G4 Poker Coach, including prioritized study plans, all G3 finding mappings, low-sample safeguards, mismatched-report rejection, deterministic output and parameter validation: **481 passed in 3.52s** on Ubuntu with Python 3.12.16.
+- GitHub Actions run 46248879148: full regression after G4 Poker Coach and README/status integration, including prioritized study plans, all G3 finding mappings, low-sample safeguards, mismatched-report rejection, deterministic output and parameter validation: **481 passed in 2.51s** on Ubuntu with Python 3.12.16.
 - No pytest or Python test-file warnings in the latest G2 run.
 
 ## Not yet implemented

@@ -49,7 +49,7 @@ def _decimal(name: str, value: Decimal | int | float | str) -> Decimal:
 
 def _icm_hero_value(stacks: Mapping[str, Decimal], payouts: Sequence[Decimal], player_id: str) -> Decimal:
     active = {name: amount for name, amount in stacks.items() if amount > 0}
-    if len(active) < 2:
+    if not active or player_id not in active:
         return Decimal("0")
     return calculate_icm(active, payouts[:len(active)]).as_dict()[player_id]
 

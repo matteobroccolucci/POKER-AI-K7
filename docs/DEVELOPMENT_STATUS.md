@@ -95,4 +95,4 @@ Never treat test files that have merely been authored as passing tests.
 
 - GitHub Actions run 46253979223: final H7 full regression after correcting player-one counterfactual regret sign and validating Kuhn equilibrium convergence, average-strategy evaluation, action-conditioned weighted ranges and blockers: **590 passed in 22.73s** on Ubuntu with Python 3.12.16.
 
-- H8 initial CI pending: tests cover weighted range-pair enumeration, blockers, strategy probability validity, board/range validation and computation-budget safeguards. Final result to be recorded after GitHub Actions completes.
+- GitHub Actions run 46254263970: full regression after H8 river CFR+ implementation and documentation, covering weighted combo-pair enumeration, blockers, strategy probability validity, board/range validation and computation-budget safeguards: **595 passed in 17.09s** on Ubuntu with Python 3.12.16.

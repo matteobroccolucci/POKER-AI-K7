@@ -83,4 +83,4 @@ Never treat test files that have merely been authored as passing tests.
 
 - GitHub Actions run 46252566292: H4 full regression after human-playable SNG/MTT sessions, ante posting, blind-level progression, balanced parallel tables, AI-only round simulation, ICM-aware call valuation, tournament web API, and localhost-only binding: **559 passed in 13.15s** on Ubuntu with Python 3.12.16.
 
-- GitHub Actions run 46253204259: H5 full regression after positional preflop thresholds, observed opponent tendency aggregation and sample gate, short-stack push/fold, AI decision explanations and offline review reports: **569 passed in 18.16s** on Ubuntu with Python 3.12.16.
+- GitHub Actions run 46253305643: final H5 full regression after positional preflop thresholds, observed opponent tendency aggregation and sample gate, short-stack push/fold, AI decision explanations and offline review reports: **569 passed in 14.14s** on Ubuntu with Python 3.12.16.

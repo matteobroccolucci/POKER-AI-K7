@@ -99,3 +99,6 @@ Never treat test files that have merely been authored as passing tests.
 - GitHub Actions run 46254543260: H8 review regression after fixing chance-weighted root game value, precomputing hand ranks and enforcing the pair budget during construction: **597 passed in 22.96s** on Ubuntu with Python 3.12.16.
 - GitHub Actions run 46254685508: full regression after precomputing cumulative weighted-range distributions and skipping unnecessary river runout sampling: **597 passed in 15.73s** on Ubuntu with Python 3.12.16.
 - GitHub Actions run 46254717888: full regression after adding the direct score-only evaluator, integrating it into Monte Carlo, range equity, CFR+, simulation and showdown paths, and comparing it against the reference evaluator over 1,500 randomized hands: **604 passed in 13.63s** on Ubuntu with Python 3.12.16.
+
+- H8.1 adaptive computation: Monte Carlo now supports optional threshold-based stopping with an anytime-valid Hoeffding confidence sequence, minimum samples, fixed batch checks, hard maximum iterations and explicit method/stopping metadata. H3 defaults remain unchanged pending target-hardware benchmark evidence.
+- H8.1 benchmark: added `benchmarks/benchmark_engine.py` for flop/turn/river throughput, 1/2/6/8 opponents, H3 decision latency and adaptive sample counts. Timings are local diagnostics, not CI assertions.

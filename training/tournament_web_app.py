@@ -35,7 +35,7 @@ PAGE = BASE_PAGE.replace(
     "$('next').onclick=async()=>{try{render(await request('/api/next',{}));}catch(e){$('message').textContent=e.message;}};\n$('finish').onclick=async()=>{try{render(await request('/api/finish',{}));}catch(e){$('message').textContent=e.message;}};"
 ).replace(
     "for(const a of s.actions){actions.append(el('li','',a.player_id+' · '+a.street+' · '+a.action+' · '+a.amount));}",
-    "for(const a of s.actions){actions.append(el('li','',a.player_id+' · '+a.street+' · '+a.action+' · '+a.amount));}\n if(s.standings?.length){actions.append(el('li','tag','Classifica provvisoria'));for(const p of s.standings.slice(0,10)){actions.append(el('li','', '#'+p.place+' '+p.player_id+' · '+p.stack+(p.eliminated?' · eliminato':'')));}}"
+    "for(const a of s.actions){actions.append(el('li','',a.player_id+' · '+a.street+' · '+a.action+' · '+a.amount));}\n if(s.standings?.length){actions.append(el('li','tag','Classifica provvisoria'));for(const p of s.standings.slice(0,10)){actions.append(el('li','', '#'+p.place+' '+p.player_id+' · '+p.stack+(p.eliminated?' · eliminato':'')));}}\n if(s.payouts&&Object.keys(s.payouts).length){actions.append(el('li','tag','Premi'));for(const [name,value] of Object.entries(s.payouts)){actions.append(el('li','',name+' · '+value));}}"
 )
 
 

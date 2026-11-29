@@ -1,7 +1,7 @@
 import pytest
 
 from engine.cards import Card
-from engine.hand_evaluator import HandCategory, evaluate_five, evaluate_hand, evaluate_showdown
+from engine.hand_evaluator import HandCategory, evaluate_five, evaluate_hand, evaluate_hand_score, evaluate_showdown
 
 
 def cards(*labels):
@@ -195,3 +195,32 @@ def test_showdown_rejects_wrong_hole_card_count():
             {"p1": cards("As"), "p2": cards("Ah", "Kc")},
             cards("2s", "3d", "4c", "5h", "6s"),
         )
+
+
+
+def test_fast_score_matches_reference_evaluator_on_random_five_to_seven_card_hands():
+    import random
+
+    rng = random.Random(20261129)
+    deck = [Card(rank, suit) for suit in ("h", "d", "c", "s") for rank in range(2, 15)]
+    for count in (5, 6, 7):
+        for _ in range(500):
+            hand = tuple(rng.sample(deck, count))
+            assert evaluate_hand_score(hand) == evaluate_hand(hand).score
+
+
+@pytest.mark.parametrize("labels", [
+    ("As", "Ks", "Qs", "Js", "Ts"),
+    ("As", "2s", "3s", "4s", "5s", "Kd", "Qc"),
+    ("As", "Ad", "Ac", "Ks", "Kd", "Kc", "2h"),
+    ("As", "Ad", "Ks", "Kd", "Qs", "Qd", "Jh"),
+    ("Ah", "Jh", "8h", "4h", "2h", "Ks", "Kd"),
+])
+def test_fast_score_matches_reference_on_special_seven_card_patterns(labels):
+    hand = cards(*labels)
+    assert evaluate_hand_score(hand) == evaluate_hand(hand).score
+
+
+def test_fast_score_rejects_invalid_card_count():
+    with pytest.raises(ValueError, match="5, 6 or 7"):
+        evaluate_hand_score(cards("As", "Kd", "Qc", "Jh"))

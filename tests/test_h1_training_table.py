@@ -78,6 +78,12 @@ def test_constructor_rejects_bad_player_sets_and_seed():
         TrainingTable("players")
     with pytest.raises(TypeError, match="seed"):
         TrainingTable(_players(), seed=True)
+    with pytest.raises(ValueError, match="small_blind"):
+        TrainingTable(_players(), small_blind=0)
+    with pytest.raises(ValueError, match="cannot exceed"):
+        TrainingTable(_players(), small_blind=2, big_blind=1)
+    with pytest.raises(TypeError, match="small_blind"):
+        TrainingTable(_players(), small_blind=True)
 
 
 def test_renderer_before_first_hand_is_valid_and_safe():
@@ -138,3 +144,16 @@ def test_table_stops_when_simulation_is_finished(monkeypatch):
     with pytest.raises(RuntimeError, match="finished"):
         table.play_next_hand()
     assert table.play_hands(5) == ()
+
+
+
+def test_renderer_keeps_folded_cards_hidden_even_when_hand_reaches_showdown():
+    seats = (TrainingSeat("folded-player", "tight", Decimal("90"), Decimal("100")),)
+    outcome = PlayerOutcome(
+        "folded-player", (Card.from_string("As"), Card.from_string("Kd")),
+        Decimal("100"), Decimal("90"), Decimal("10"), Decimal("0"), Decimal("-10"), True,
+    )
+    hand = HandResult(2, (), Decimal("10"), ("winner",), (outcome,), (), True)
+    html = render_training_table_html(TrainingTableSnapshot(2, seats, hand, False))
+    assert "🂠 🂠" in html
+    assert "As Kd" not in html

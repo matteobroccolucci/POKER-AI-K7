@@ -112,6 +112,7 @@ def test_eliminated_human_can_finish_ai_only_tournament_without_invalid_seat():
         seed=3,
     )
     session._stacks["hero"] = Decimal("0")
+    session._record_eliminations({"hero": Decimal("10"), "bot1": Decimal("10"), "bot2": Decimal("10"), "bot3": Decimal("10")})
     session._status = "eliminated"
     session._table = None
     result = session.run_to_completion(max_rounds=2000)

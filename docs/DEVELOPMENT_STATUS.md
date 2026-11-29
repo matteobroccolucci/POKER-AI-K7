@@ -22,6 +22,7 @@
 - G2 Advanced Hand Analysis: offline player and position analytics for VPIP, PFR, 3-bet, 4-bet, fold to 3-bet, cold calls, flop/turn/river continuation bets, fold to continuation bets, postflop aggression factor/frequency, and street-level action counts. Every rate exposes its numerator and opportunity denominator; zero-opportunity rates are null rather than misleading zeroes. Player filtering retains the full action sequence to establish context. Metrics are limited to explicitly recorded actions; no live assistance or inferred decisions.
 - G3 Leak Finder: configurable, rule-based review signals for possible loose-passive preflop play, low 3-bet, high fold-to-3-bet, low/high flop c-bet, high fold-to-flop-c-bet and low postflop aggression frequency. Player and position findings are separate, ordered deterministically, and include observed rate, numerator, denominator, threshold, severity, explanation and review recommendation. Minimum sample gates suppress findings and report insufficient data. It does not estimate money lost or claim statistical significance. Strictly offline.
 - G4 Poker Coach: offline coaching reports combining G2 statistics and G3 signals; ranks study recommendations, includes evidence and sample counts, proposes post-session drills and progress checks, validates report consistency, and preserves low-sample caveats. Rule-based, not a trained model; no live-table advice.
+- G5 Report Generator: structured and Markdown reports from closed-session E2 metrics, per-stakes breakdowns, chronological recent-session summaries, latest-two-session profit comparison, and optional G4 coaching output. Handles empty/zero-denominator data, mixed blind sizes, deterministic ordering, and documents monetary comparability assumptions. Offline only.
 - GitHub Actions regression workflow: active on Python 3.12; updated to Node 24-compatible action releases.
 
 ## Test evidence
@@ -48,6 +49,7 @@
 - GitHub Actions run 46194243727: full regression after G2 preflop, postflop, position, c-bet, fold-to-c-bet and edge-case tests: **456 passed in 3.55s** on Ubuntu with Python 3.12.16.
 - GitHub Actions run 46194591853: full regression after G3 Leak Finder signals, custom thresholds, player/position separation, minimum-sample gates, zero-denominator handling and invalid-input tests: **465 passed in 1.88s** on Ubuntu with Python 3.12.16.
 - GitHub Actions run 46248879148: full regression after G4 Poker Coach and README/status integration, including prioritized study plans, all G3 finding mappings, low-sample safeguards, mismatched-report rejection, deterministic output and parameter validation: **481 passed in 2.51s** on Ubuntu with Python 3.12.16.
+- GitHub Actions run 46249241548: full regression after G5 report generation, including Markdown output, chronological ordering, stake breakdowns, session comparison, optional coaching section, empty/zero-denominator cases and input validation: **496 passed in 3.57s** on Ubuntu with Python 3.12.16.
 - No pytest or Python test-file warnings in the latest G2 run.
 
 ## Not yet implemented

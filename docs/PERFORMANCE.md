@@ -63,13 +63,23 @@ GitHub Actions full-suite observations on Ubuntu / Python 3.12:
 
 The final run contains seven additional equivalence/regression tests and completed in about 41% less elapsed time than the 597-test pre-optimization run. These are CI wall-clock observations, not a controlled microbenchmark; shared-runner variability means they should not be interpreted as a guaranteed per-action speedup.
 
+## H8.1 adaptive Monte Carlo and local benchmark
+
+`calculate_monte_carlo_equity` now has an opt-in `decision_threshold` mode. In this mode, `iterations` is a hard maximum, sampling proceeds in batches, and no early stop is permitted before `min_iterations`. At each look it uses an anytime-valid Hoeffding confidence sequence with an alpha-spending schedule across looks; it stops only if the entire interval is above or below the supplied threshold. If the interval overlaps the threshold, the full budget is used. The result exposes `confidence_method` and `stopping_reason`, and its `confidence_interval` is the conservative sequential interval. The default call path remains fixed-iteration with its existing normal-approximation interval.
+
+This mode is an opt-in analysis primitive; H3's default 80/180/360 iteration policy is intentionally unchanged until real decision-level benchmarks demonstrate that adaptive stopping improves latency without degrading decision quality.
+
+Run `python benchmarks/benchmark_engine.py --iterations 3000 --repeats 3` from the repository root to measure flop/turn/river equity throughput at 1, 2, 6 and 8 opponents, H3 decision latency at the same table sizes, and adaptive-vs-fixed trial counts. The script reports median wall time and uncertainty metadata; it is not part of CI and imposes no hardware-dependent pass/fail thresholds.
+
 ## Remaining opportunities
 
-1. Add an opt-in benchmark command that measures equity throughput by board street, opponent count and range width on the user's actual hardware.
-2. Consider adaptive Monte Carlo stopping based on confidence intervals and the distance from the decision threshold. This must preserve a minimum sample count and expose uncertainty; it should not silently reduce accuracy.
-3. Consider optional compiled acceleration only after profiling demonstrates that hand evaluation remains dominant. The pure-Python implementation should remain the portable reference.
-4. Consider caching repeated analysis only with a complete cache key including cards, board, ranges, iterations, seed and all model assumptions.
+1. Extend the benchmark to weighted range widths and CFR+ tree sizes, then record results on the target Windows hardware.
+2. Consider optional compiled acceleration only after profiling demonstrates that hand evaluation remains dominant. The pure-Python implementation should remain the portable reference.
+3. Consider caching repeated analysis only with a complete cache key including cards, board, ranges, iterations, seed and all model assumptions.
 
 ## Quality boundary
 
 Speed changes must preserve seeded reproducibility where promised, weighted combo probabilities, blocker handling, chip/EV conventions and the reference evaluator's ranking. No speed optimization should turn a low-confidence estimate into an apparently exact recommendation.
+
+
+Adaptive sampling correctness is covered by tests for minimum sample enforcement, threshold separation, full-budget fallback, reproducibility and invalid configuration. Sequential intervals are intentionally wider than fixed-sample normal intervals; early stopping may therefore be uncommon, especially with multiway pot-share variance.

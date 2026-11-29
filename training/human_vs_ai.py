@@ -284,6 +284,7 @@ class HumanVsAITable:
                 self._status == "complete"
                 and self._last_hand is not None
                 and self._last_hand.showdown
+                and not self._seat(self.human_id).folded
                 and not seat.folded
             )
             views.append(HumanSeatView(
@@ -439,7 +440,7 @@ class HumanVsAITable:
                             "calling_station": .04, "random": .08}[profile]
             can_raise = self._can_raise(seat) and self._max_raise_to(seat) > self._current_bet
             if can_raise and strength > .78 and self._rng.random() < raise_chance:
-                target = min(self._max_raise_to(seat), self._current_bet + max(self._last_raise, self._pot // 2))
+                target = min(self._max_raise_to(seat), self._current_bet + max(self._last_raise, self._pot / 2))
                 if target - self._current_bet < self._last_raise:
                     action, amount = "all_in", None
                 else:
@@ -452,7 +453,11 @@ class HumanVsAITable:
             frequency = {"tight": .45, "balanced": .60, "aggressive": .88,
                          "calling_station": .20, "random": .25}[profile]
             if strength >= threshold and self._rng.random() < frequency:
-                target = min(self._max_raise_to(seat), max(self._bb, self._pot / 2))
+                target = min(
+                    self._max_raise_to(seat),
+                    self._current_bet + max(self._last_raise, self._pot / 2)
+                    if self._current_bet > 0 else max(self._bb, self._pot / 2),
+                )
                 if target > self._current_bet:
                     if target == self._max_raise_to(seat) and target - self._current_bet < self._bb:
                         action, amount = "all_in", None

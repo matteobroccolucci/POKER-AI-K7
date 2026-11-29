@@ -55,7 +55,7 @@
 
 ## Not yet implemented
 
-Rake, all-in-adjusted EV analysis, full ICM-aware action selection, position-specific opening ranges, opponent-specific weighted range modeling, human-playable multi-table MTT lifecycle, bounty/PKO, re-entry, late registration, table draw history, final-table deal modeling, offline vision pipeline, model dataset/training, and desktop packaging.
+Rake, all-in-adjusted EV analysis, exact contribution- and side-pot-aware ICM decision valuation, position-specific opening ranges, opponent-specific weighted range modeling, synchronized tournament clocks and hand histories across tables, bounty/PKO, re-entry, late registration, table draw history, final-table deal modeling, offline vision pipeline, model dataset/training, and desktop packaging.
 
 ## QA gate
 
@@ -75,4 +75,8 @@ Never treat test files that have merely been authored as passing tests.
 - GitHub Actions run 46250480796: full regression dopo H1 e hardening QA, inclusi reset deterministico, conservazione chips, configurazione blinds, escaping HTML e privacy delle carte: **518 passed in 3.67s** su Ubuntu con Python 3.12.16.
 
 - H2 Human vs AI: motore Texas Hold'em No-Limit a turni con posto umano, 1–8 agenti AI, stack persistenti, bui rotanti, legal actions, bet/raise-to, all-in, piatti laterali, showdown e privacy delle carte. Inclusa app web standard-library su localhost con pulsanti Fold/Check/Call/Bet/Raise/All-in e API JSON; nessuna connessione esterna o integrazione con client poker.
+- H3 Strategic AI: decisioni AI con equity Monte Carlo riproducibile, call EV, tre livelli di calcolo e contesto SNG/MTT per fase torneo. Non è un solver GTO né un modello neurale addestrato.
+- H4 Tournament Training: sessione human-playable SNG 2–9 e MTT 2–81, tavoli AI paralleli simulati round-based, bilanciamento tavoli, ante e blind level progressivi, eliminazioni, classifica e payout. App web su localhost; dopo l'eliminazione umana il resto del torneo può essere simulato automaticamente. ICM usato per le chiamate con prize pool fino a 9 giocatori rimanenti, con distribuzione pro-rata del piatto come approssimazione perché i contributi e l'eleggibilità dei side pot non sono ancora modellati a livello di decisione.
 - GitHub Actions run 46251493123: full regression H2, inclusi turni, raise minimi, all-in, chip conservation, privacy carte, API web locale e binding solo loopback: **534 passed in 3.29s** su Ubuntu con Python 3.12.16.
+
+- GitHub Actions run 46252566292: H4 full regression after human-playable SNG/MTT sessions, ante posting, blind-level progression, balanced parallel tables, AI-only round simulation, ICM-aware call valuation, tournament web API, and localhost-only binding: **559 passed in 13.15s** on Ubuntu with Python 3.12.16.

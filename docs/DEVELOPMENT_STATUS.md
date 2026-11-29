@@ -59,7 +59,7 @@
 
 - H7 CFR Research & Conditional Ranges: vanilla CFR regret-matching prototype on the exact Kuhn Poker toy game (six chance deals, average strategy) and heuristic postflop action-conditioned range updates that can be chained across streets. The CFR prototype is not a Texas Hold'em solver; action likelihoods are explicit heuristics, not calibrated Bayesian frequencies.
 
-- H8 Bounded Hold'em River CFR+: exact enumeration of compatible weighted private-hand pairs on a fixed five-card board, heads-up compact check/bet/fold/call tree with one bet size, CFR+ regret clipping and linearly weighted average strategies. River-only abstraction; no full Hold'em equilibrium or exploitability claim.
+- H8 Bounded Hold'em River CFR+: exact enumeration of compatible weighted private-hand pairs on a fixed five-card board, heads-up compact check/bet/fold/call tree with one bet size, CFR+ regret clipping and linearly weighted average strategies. River-only abstraction; no full Hold'em equilibrium or exploitability claim. A critical root-value aggregation issue was corrected to weight each private-hand matchup by its normalized chance mass.
 
 ## Not yet implemented
 
@@ -95,4 +95,7 @@ Never treat test files that have merely been authored as passing tests.
 
 - GitHub Actions run 46253979223: final H7 full regression after correcting player-one counterfactual regret sign and validating Kuhn equilibrium convergence, average-strategy evaluation, action-conditioned weighted ranges and blockers: **590 passed in 22.73s** on Ubuntu with Python 3.12.16.
 
-- GitHub Actions run 46254263970: full regression after H8 river CFR+ implementation and documentation, covering weighted combo-pair enumeration, blockers, strategy probability validity, board/range validation and computation-budget safeguards: **595 passed in 17.09s** on Ubuntu with Python 3.12.16.
+- GitHub Actions run 46254263970: full regression after initial H8 river CFR+ implementation: **595 passed in 17.09s** on Ubuntu with Python 3.12.16.
+- GitHub Actions run 46254543260: H8 review regression after fixing chance-weighted root game value, precomputing hand ranks and enforcing the pair budget during construction: **597 passed in 22.96s** on Ubuntu with Python 3.12.16.
+- GitHub Actions run 46254685508: full regression after precomputing cumulative weighted-range distributions and skipping unnecessary river runout sampling: **597 passed in 15.73s** on Ubuntu with Python 3.12.16.
+- GitHub Actions run 46254717888: full regression after adding the direct score-only evaluator, integrating it into Monte Carlo, range equity, CFR+, simulation and showdown paths, and comparing it against the reference evaluator over 1,500 randomized hands: **604 passed in 13.63s** on Ubuntu with Python 3.12.16.

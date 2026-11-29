@@ -58,3 +58,28 @@ def test_river_cfr_validates_numeric_inputs():
         solve_river_cfr(board, parse_range("AA"), parse_range("KK"), pot=10, bet_size=0)
     with pytest.raises(ValueError):
         solve_river_cfr(board, parse_range("AA"), parse_range("KK"), pot=10, bet_size=5, iterations=0)
+
+
+
+def test_river_cfr_game_value_is_weighted_over_chance_pairs():
+    board = cards("2s", "5d", "8c", "Jh", "Ks")
+    # Every compatible AA-versus-QQ matchup is a win for player zero.
+    # With a pot of 10 and equal sunk contributions, the centered
+    # zero-sum showdown/fold value is +5, regardless of combo-pair count.
+    result = solve_river_cfr(
+        board, parse_range("AA"), parse_range("QQ"),
+        pot=10, bet_size=5, iterations=500,
+    )
+    assert result.compatible_combo_pairs > 1
+    assert result.game_value == pytest.approx(5.0, abs=0.35)
+
+
+def test_river_cfr_rejects_broad_ranges_before_expensive_pair_evaluation():
+    board = cards("2s", "5d", "8c", "Jh", "Ks")
+    with pytest.raises(ValueError, match="budget exceeded"):
+        solve_river_cfr(
+            board, parse_range("22+, A2s+, K2s+, Q2s+, J2s+"),
+            parse_range("22+, A2s+, K2s+, Q2s+, J2s+"),
+            pot=10, bet_size=5, iterations=500,
+            max_combo_iteration_work=10_000,
+        )

@@ -6,7 +6,7 @@ from statistics import NormalDist
 from typing import Sequence
 
 from engine.cards import Card, SUITS, validate_cards
-from engine.hand_evaluator import evaluate_hand
+from engine.hand_evaluator import evaluate_hand_score
 
 
 @dataclass(frozen=True)
@@ -106,9 +106,9 @@ def calculate_monte_carlo_equity(
             for index in range(0, opponent_count * 2, 2)
         ]
         final_board = (*community, *dealt[opponent_count * 2:])
-        hero_score = evaluate_hand((*hero, *final_board)).score
+        hero_score = evaluate_hand_score((*hero, *final_board))
         opponent_scores = [
-            evaluate_hand((*hole, *final_board)).score for hole in opponents
+            evaluate_hand_score((*hole, *final_board)) for hole in opponents
         ]
         best_score = max((hero_score, *opponent_scores))
 

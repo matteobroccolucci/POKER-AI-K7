@@ -171,3 +171,56 @@ def test_result_is_immutable():
     )
     with pytest.raises((AttributeError, TypeError)):
         result.equity = 0.5
+
+
+def test_adaptive_sampling_stops_only_after_confidence_separates_threshold():
+    result = calculate_monte_carlo_equity(
+        cards("As", "Ad"), cards("2s", "7d", "9c"),
+        iterations=2_000, min_iterations=500, batch_size=250,
+        decision_threshold=0.01, seed=41,
+    )
+    assert result.iterations == 500
+    assert result.stopping_reason == "confidence_separated"
+    assert result.confidence_method == "anytime_hoeffding"
+    assert result.confidence_interval[0] > 0.01
+    assert result.wins + result.ties + result.losses == result.iterations
+
+
+def test_adaptive_sampling_uses_full_budget_when_interval_overlaps_threshold():
+    result = calculate_monte_carlo_equity(
+        cards("2s", "3d"), cards("As", "Ks", "Qs", "Js", "Ts"),
+        iterations=750, min_iterations=250, batch_size=250,
+        decision_threshold=0.5, seed=42,
+    )
+    assert result.iterations == 750
+    assert result.stopping_reason == "fixed_iterations"
+    assert result.confidence_method == "anytime_hoeffding"
+    assert result.confidence_interval[0] <= 0.5 <= result.confidence_interval[1]
+
+
+def test_adaptive_sampling_is_reproducible():
+    args = (cards("As", "Ad"), cards("2s", "7d", "9c"))
+    kwargs = dict(
+        iterations=1_000, min_iterations=250, batch_size=125,
+        decision_threshold=0.45, seed=43,
+    )
+    assert calculate_monte_carlo_equity(*args, **kwargs) == calculate_monte_carlo_equity(*args, **kwargs)
+
+
+@pytest.mark.parametrize(
+    "kwargs,error",
+    [
+        ({"decision_threshold": 1.1}, "decision_threshold"),
+        ({"decision_threshold": True}, "decision_threshold"),
+        ({"decision_threshold": 0.5, "min_iterations": 0}, "min_iterations"),
+        ({"decision_threshold": 0.5, "min_iterations": 11}, "min_iterations"),
+        ({"decision_threshold": 0.5, "batch_size": 0}, "batch_size"),
+        ({"decision_threshold": 0.5, "batch_size": True}, "batch_size"),
+    ],
+)
+def test_adaptive_sampling_parameters_are_validated(kwargs, error):
+    with pytest.raises((TypeError, ValueError), match=error):
+        calculate_monte_carlo_equity(
+            cards("As", "Ad"), cards("2s", "7d", "9c"),
+            iterations=10, **kwargs,
+        )

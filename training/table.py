@@ -6,7 +6,7 @@ to poker clients, live tables, external services, or real-money accounts.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from html import escape
 from typing import Sequence
 
@@ -51,6 +51,17 @@ class TrainingTable:
             raise ValueError("player_id values must be unique")
         if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int)):
             raise TypeError("seed must be an integer or None")
+        for name, value in (("small_blind", small_blind), ("big_blind", big_blind)):
+            if isinstance(value, bool):
+                raise TypeError(f"{name} must be a decimal amount")
+            try:
+                amount = Decimal(str(value))
+            except (InvalidOperation, ValueError):
+                raise ValueError(f"{name} must be a valid decimal amount") from None
+            if not amount.is_finite() or amount <= 0:
+                raise ValueError(f"{name} must be finite and positive")
+        if Decimal(str(small_blind)) > Decimal(str(big_blind)):
+            raise ValueError("small_blind cannot exceed big_blind")
         self._specs = specs
         self._small_blind = small_blind
         self._big_blind = big_blind
@@ -140,7 +151,7 @@ def render_training_table_html(snapshot: TrainingTableSnapshot) -> str:
             cards = "—"
             result = "In attesa della prima mano"
             net = "—"
-        elif snapshot.last_hand and snapshot.last_hand.showdown:
+        elif snapshot.last_hand and snapshot.last_hand.showdown and not outcome.folded:
             cards = " ".join(escape(str(card)) for card in outcome.hole_cards)
             result = "Fold" if outcome.folded else (
                 "Vincitore" if outcome.payout > 0 else "Showdown"

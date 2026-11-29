@@ -9,6 +9,7 @@ from typing import Literal, Sequence
 from engine.cards import Card, Deck
 from engine.hand_evaluator import evaluate_hand
 from simulation.holdem import Profile, PlayerSpec
+from training.ai_strategy import choose_ai_action
 
 Action = Literal["fold", "check", "call", "bet", "raise", "all_in"]
 STREETS = ("preflop", "flop", "turn", "river")
@@ -121,6 +122,9 @@ class HumanVsAITable:
         small_blind: Decimal | int | float | str = "0.5",
         big_blind: Decimal | int | float | str = "1",
         seed: int | None = None,
+        ai_difficulty: str = "intermediate",
+        tournament_format: str = "sng",
+        tournament_stage: str = "middle",
     ) -> None:
         if not isinstance(players, Sequence) or isinstance(players, (str, bytes)):
             raise TypeError("players must be a sequence of PlayerSpec objects")
@@ -140,6 +144,15 @@ class HumanVsAITable:
         self._bb = self._amount("big_blind", big_blind, positive=True)
         if self._sb > self._bb:
             raise ValueError("small_blind cannot exceed big_blind")
+        if ai_difficulty not in {"beginner", "intermediate", "advanced"}:
+            raise ValueError("ai_difficulty must be beginner, intermediate or advanced")
+        if tournament_format not in {"cash", "sng", "mtt"}:
+            raise ValueError("tournament_format must be cash, sng or mtt")
+        if tournament_stage not in {"early", "middle", "bubble", "final_table"}:
+            raise ValueError("tournament_stage must be early, middle, bubble or final_table")
+        self.ai_difficulty = ai_difficulty
+        self.tournament_format = tournament_format
+        self.tournament_stage = tournament_stage
         self._specs = specs
         self.human_id = human_id
         self._seed = seed
@@ -425,54 +438,25 @@ class HumanVsAITable:
         return
 
     def _ai_act(self, seat: _Seat) -> None:
-        to_call = self._to_call(seat)
-        price = float(to_call / (self._pot + to_call)) if self._pot + to_call else 0.0
-        strength = _strength(seat, self._board)
-        profile = seat.spec.profile
-        fold_threshold = {"tight": .36, "balanced": .25, "aggressive": .13,
-                          "calling_station": .07, "random": .30}[profile]
-        tolerance = {"tight": .85, "balanced": 1.05, "aggressive": 1.25,
-                     "calling_station": 1.6, "random": 1.0}[profile]
-        if to_call > 0 and (strength < fold_threshold or price > strength * tolerance):
-            action, amount = "fold", None
-        elif to_call > 0:
-            raise_chance = {"tight": .12, "balanced": .22, "aggressive": .48,
-                            "calling_station": .04, "random": .08}[profile]
-            can_raise = self._can_raise(seat) and self._max_raise_to(seat) > self._current_bet
-            if can_raise and strength > .78 and self._rng.random() < raise_chance:
-                target = min(self._max_raise_to(seat), self._current_bet + max(self._last_raise, self._pot / 2))
-                if target - self._current_bet < self._last_raise:
-                    action, amount = "all_in", None
-                else:
-                    action, amount = "raise", target
-            else:
-                action, amount = "call", None
-        else:
-            threshold = {"tight": .78, "balanced": .68, "aggressive": .52,
-                         "calling_station": .90, "random": .70}[profile]
-            frequency = {"tight": .45, "balanced": .60, "aggressive": .88,
-                         "calling_station": .20, "random": .25}[profile]
-            if (
-                strength >= threshold
-                and self._rng.random() < frequency
-                and self._can_raise(seat)
-                and self._max_raise_to(seat) > self._current_bet
-            ):
-                target = min(
-                    self._max_raise_to(seat),
-                    self._current_bet + max(self._last_raise, self._pot / 2)
-                    if self._current_bet > 0 else max(self._bb, self._pot / 2),
-                )
-                if target > self._current_bet:
-                    if target == self._max_raise_to(seat) and target - self._current_bet < self._bb:
-                        action, amount = "all_in", None
-                    else:
-                        action, amount = ("bet" if self._current_bet == 0 else "raise"), target
-                else:
-                    action, amount = "check", None
-            else:
-                action, amount = "check", None
-        self._apply_action(seat, action, amount)
+        opponents = sum(1 for other in self._seats if other.spec.player_id != seat.spec.player_id and not other.folded)
+        decision = choose_ai_action(
+            seat.hole,
+            self._board,
+            pot=self._pot,
+            call_amount=self._to_call(seat),
+            stack=seat.stack,
+            street_committed=seat.street_committed,
+            current_bet=self._current_bet,
+            min_raise=self._last_raise,
+            can_raise=self._can_raise(seat) and self._max_raise_to(seat) > self._current_bet,
+            opponent_count=max(1, opponents),
+            difficulty=self.ai_difficulty,
+            profile=seat.spec.profile,
+            tournament_format=self.tournament_format,
+            tournament_stage=self.tournament_stage,
+            seed=self._rng.randrange(0, 2**63),
+        )
+        self._apply_action(seat, decision.action, decision.raise_to)
 
     def _advance_street(self) -> None:
         if len([seat for seat in self._seats if not seat.folded]) <= 1:

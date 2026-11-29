@@ -260,7 +260,11 @@ class HumanVsAITable:
             actions.append("call")
         if self._can_raise(seat) and self._max_raise_to(seat) > self._current_bet:
             actions.append("raise" if self._current_bet else "bet")
-        if seat.stack > 0:
+        if seat.stack > 0 and (
+            self._max_raise_to(seat) <= self._current_bet
+            or self._can_raise(seat)
+            or seat.stack <= to_call
+        ):
             actions.append("all_in")
         return tuple(actions)
 
@@ -277,7 +281,10 @@ class HumanVsAITable:
         views = []
         for seat in self._seats:
             reveal = seat.spec.player_id == self.human_id or (
-                self._status == "complete" and not seat.folded
+                self._status == "complete"
+                and self._last_hand is not None
+                and self._last_hand.showdown
+                and not seat.folded
             )
             views.append(HumanSeatView(
                 player_id=seat.spec.player_id,
@@ -447,7 +454,10 @@ class HumanVsAITable:
             if strength >= threshold and self._rng.random() < frequency:
                 target = min(self._max_raise_to(seat), max(self._bb, self._pot / 2))
                 if target > self._current_bet:
-                    action, amount = ("all_in", None) if target == self._max_raise_to(seat) and target - self._current_bet < self._bb else ("bet", target)
+                    if target == self._max_raise_to(seat) and target - self._current_bet < self._bb:
+                        action, amount = "all_in", None
+                    else:
+                        action, amount = ("bet" if self._current_bet == 0 else "raise"), target
                 else:
                     action, amount = "check", None
             else:

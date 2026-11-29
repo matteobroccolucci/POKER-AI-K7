@@ -127,32 +127,49 @@ def solve_river_cfr(
 
     zero = player_zero_range.weighted_combos(community)
     one = player_one_range.weighted_combos(community)
-    pairs: list[tuple[WeightedCombo, WeightedCombo, float, int | None]] = []
+    # Bound pair construction before allocating/evaluating the full Cartesian
+    # product. This makes broad ranges fail quickly instead of doing expensive
+    # hand evaluation only to reject the request afterward.
+    max_pairs = max_combo_iteration_work // iterations
+    if max_pairs < 1:
+        raise ValueError(
+            "combo-pair × iteration budget exceeded; narrow ranges or reduce iterations"
+        )
+
+    # A hand's river rank depends only on that combo and the fixed board.
+    # Cache it once per combo instead of re-evaluating it for every opponent
+    # pairing (which otherwise multiplies evaluator work by range size).
+    zero_scores = {
+        combo.cards: evaluate_hand((*combo.cards, *community)).score
+        for combo in zero
+    }
+    one_scores = {
+        combo.cards: evaluate_hand((*combo.cards, *community)).score
+        for combo in one
+    }
+
+    pairs: list[tuple[WeightedCombo, WeightedCombo, float, int]] = []
     total_weight = 0.0
     for first in zero:
+        first_cards = first.cards
         for second in one:
-            if set(first.cards).intersection(second.cards):
+            second_cards = second.cards
+            if first_cards[0] in second_cards or first_cards[1] in second_cards:
                 continue
             weight = first.weight * second.weight
             if weight <= 0:
                 continue
-            winner = None
-            score_zero = evaluate_hand((*first.cards, *community)).score
-            score_one = evaluate_hand((*second.cards, *community)).score
-            if score_zero > score_one:
-                winner = 0
-            elif score_one > score_zero:
-                winner = 1
-            else:
-                winner = 2
+            if len(pairs) >= max_pairs:
+                raise ValueError(
+                    "combo-pair × iteration budget exceeded; narrow ranges or reduce iterations"
+                )
+            score_zero = zero_scores[first_cards]
+            score_one = one_scores[second_cards]
+            winner = 0 if score_zero > score_one else 1 if score_one > score_zero else 2
             pairs.append((first, second, weight, winner))
             total_weight += weight
     if not pairs:
         raise ValueError("ranges have no compatible combinations on this board")
-    if len(pairs) * iterations > max_combo_iteration_work:
-        raise ValueError(
-            "combo-pair × iteration budget exceeded; narrow ranges or reduce iterations"
-        )
     pairs = [
         (first, second, weight / total_weight, winner)
         for first, second, weight, winner in pairs
@@ -217,10 +234,15 @@ def solve_river_cfr(
     # deal in that iteration uses the same regret-matched strategy profile.
     game_value = 0.0
     for iteration in range(1, iterations + 1):
+        iteration_value = 0.0
         for first, second, chance, winner in pairs:
-            game_value += walk(
+            utility = walk(
                 first, second, chance, winner, "", 1.0, 1.0, float(iteration)
             )
+            # The root value must be the expectation over the normalized
+            # chance distribution, not the unweighted sum over combo pairs.
+            iteration_value += chance * utility
+        game_value += iteration_value
         for node in nodes.values():
             node.regrets[0] = max(0.0, node.regrets[0] + node.pending[0])
             node.regrets[1] = max(0.0, node.regrets[1] + node.pending[1])

@@ -53,9 +53,11 @@
 - No pytest or Python test-file warnings in the latest G2 run.
 - GitHub Actions run 46252103950: full regression after H3 strategic AI integration, SNG/MTT context, seeded Monte Carlo decisions, call-EV thresholds, difficulty levels, short-stack call handling and invalid-configuration tests: **546 passed in 9.00s** on Ubuntu with Python 3.12.16.
 
+- H5 Advanced Poker Intelligence: range preflop per posizione (soglie euristiche), push/fold fino a 12 BB, adattamento a VPIP/PFR/aggressività/fold osservati con gate minimo di 10 decisioni, registro delle decisioni AI con equity/EV/razionale e report Markdown offline. Le letture avversarie sono aggregate a livello tavolo, non range specifici per singolo avversario.
+
 ## Not yet implemented
 
-Rake, all-in-adjusted EV analysis, exact contribution- and side-pot-aware ICM decision valuation, position-specific opening ranges, opponent-specific weighted range modeling, synchronized tournament clocks and hand histories across tables, bounty/PKO, re-entry, late registration, table draw history, final-table deal modeling, offline vision pipeline, model dataset/training, and desktop packaging.
+Rake, all-in-adjusted EV analysis, exact contribution- and side-pot-aware ICM decision valuation, exact combo/frequency opening charts, opponent-specific weighted range modeling, synchronized tournament clocks and hand histories across tables, bounty/PKO, re-entry, late registration, table draw history, final-table deal modeling, offline vision pipeline, model dataset/training, and desktop packaging.
 
 ## QA gate
 
@@ -80,3 +82,5 @@ Never treat test files that have merely been authored as passing tests.
 - GitHub Actions run 46251493123: full regression H2, inclusi turni, raise minimi, all-in, chip conservation, privacy carte, API web locale e binding solo loopback: **534 passed in 3.29s** su Ubuntu con Python 3.12.16.
 
 - GitHub Actions run 46252566292: H4 full regression after human-playable SNG/MTT sessions, ante posting, blind-level progression, balanced parallel tables, AI-only round simulation, ICM-aware call valuation, tournament web API, and localhost-only binding: **559 passed in 13.15s** on Ubuntu with Python 3.12.16.
+
+- GitHub Actions run 46253204259: H5 full regression after positional preflop thresholds, observed opponent tendency aggregation and sample gate, short-stack push/fold, AI decision explanations and offline review reports: **569 passed in 18.16s** on Ubuntu with Python 3.12.16.

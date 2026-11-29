@@ -179,8 +179,8 @@ def create_server(table: HumanVsAITable, host: str = "127.0.0.1", port: int = 87
         raise ValueError("host must be a loopback IP address") from None
     if not address.is_loopback:
         raise ValueError("server may bind only to localhost")
-    if isinstance(port, bool) or not isinstance(port, int) or not 1 <= port <= 65535:
-        raise ValueError("port must be an integer between 1 and 65535")
+    if isinstance(port, bool) or not isinstance(port, int) or not 0 <= port <= 65535:
+        raise ValueError("port must be an integer between 0 and 65535")
     return ThreadingHTTPServer((host, port), make_handler(table))
 
 

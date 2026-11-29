@@ -20,6 +20,7 @@ Offline-first Texas Hold'em training, simulation, and post-session analysis proj
 - H2 Human vs AI: turn-based manual seat against 1–8 opponents, with no-limit actions, side pots, hidden opponent cards, and a localhost-only browser UI.
 - H3 Strategic AI: seeded Monte Carlo equity and call-EV-informed opponent decisions, three computation levels, and SNG/MTT stage context for offline training.
 - H4 Tournament Training: human-playable 2–9 player SNGs and 2–81 player MTTs, round-based AI-only parallel tables, table rebalancing, blind/ante levels, eliminations, payouts, localhost UI, and bounded ICM-aware calls at fields of nine or fewer (with documented pro-rata pot-allocation approximation).
+- H5 Advanced Poker Intelligence: position-aware heuristic opening/continuation ranges, stack-depth push/fold at 12 BB or less, pooled opponent tendencies with a sample-size gate, and explainable AI decision history with offline Markdown review.
 - Future work: offline card recognition, behavioral analytics, richer opponent models, and desktop packaging.
 
 ## Safety and platform boundaries

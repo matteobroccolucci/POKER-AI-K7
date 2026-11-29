@@ -187,7 +187,7 @@ class TournamentTrainingSession:
         return PlayerSpec(player_id, self._stacks[player_id], original.profile)
 
     def _icm_payouts(self) -> tuple[Decimal, ...] | None:
-        if self.prize_pool <= 0 or len(self._stacks) > 9:
+        if self.prize_pool <= 0 or sum(stack > 0 for stack in self._stacks.values()) > 9:
             return None
         return tuple(self.prize_pool * percent for percent in self.payout_percentages)
 
@@ -213,7 +213,7 @@ class TournamentTrainingSession:
             ai_difficulty=self.ai_difficulty,
             tournament_format=self.tournament_format,
             tournament_stage=self._stage(),
-            icm_stacks=self._stacks if self._icm_payouts() is not None else None,
+            icm_stacks={name: stack for name, stack in self._stacks.items() if stack > 0} if self._icm_payouts() is not None else None,
             icm_payouts=self._icm_payouts(),
         )
         self._status = "playing"

@@ -192,6 +192,9 @@ def main() -> None:
     parser.add_argument("--stack", default="100")
     parser.add_argument("--small-blind", default="0.5")
     parser.add_argument("--big-blind", default="1")
+    parser.add_argument("--difficulty", choices=("beginner", "intermediate", "advanced"), default="intermediate")
+    parser.add_argument("--format", dest="tournament_format", choices=("sng", "mtt"), default="sng")
+    parser.add_argument("--stage", choices=("early", "middle", "bubble", "final_table"), default="middle")
     args = parser.parse_args()
     table = HumanVsAITable(
         [
@@ -204,6 +207,9 @@ def main() -> None:
         small_blind=args.small_blind,
         big_blind=args.big_blind,
         seed=args.seed,
+        ai_difficulty=args.difficulty,
+        tournament_format=args.tournament_format,
+        tournament_stage=args.stage,
     )
     server = create_server(table, args.host, args.port)
     print(f"Poker AI K7 — apri http://{args.host}:{args.port} (solo localhost)")

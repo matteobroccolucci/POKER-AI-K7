@@ -304,6 +304,7 @@ def choose_ai_action(
             opponent_adjustment += 0.015
     risk_adjustment = profile_adjustment + format_adjustment + stage_adjustment + opponent_adjustment
     stack_bb = float(stack_value / big_blind_value)
+    required = min(0.98, price + risk_adjustment) if call_value else 0.0
     preflop_score = _preflop_score(hero) if not community else None
     open_threshold = _OPEN_THRESHOLDS[position]
     push_threshold = _PUSH_THRESHOLDS[position]
@@ -324,7 +325,6 @@ def choose_ai_action(
                 difficulty, tournament_format, tournament_stage,
                 position, stack_bb, range_label, False, opponent_adjustment,
             )
-    required = min(0.98, price + risk_adjustment) if call_value else 0.0
     call_ev = None
     if preflop_score is not None and stack_bb <= 12:
         threshold = push_threshold + max(0.0, stage_adjustment) * 0.35 + opponent_adjustment
@@ -366,7 +366,6 @@ def choose_ai_action(
         )
     if call_value > 0:
         call_ev = calculate_call_ev(float(pot_value), float(call_value), equity).ev
-        call_ev = calculate_call_ev(float(pot_value), float(call_value), equity).ev
         if icm_call_ev is not None and icm_call_ev <= 0:
             return StrategyDecision(
                 "fold", None, equity, required, call_ev, iterations,
@@ -379,6 +378,7 @@ def choose_ai_action(
                 "fold", None, equity, required, call_ev, iterations,
                 "Fold: equity stimata insufficiente rispetto al prezzo e al rischio del torneo.",
                 difficulty, tournament_format, tournament_stage,
+                position, stack_bb, range_label, False, opponent_adjustment,
             )
 
         raise_threshold = min(0.98, max(required + 0.16, 0.68) + (0.04 if profile == "tight" else 0.0))
@@ -391,6 +391,7 @@ def choose_ai_action(
                     action, target, equity, required, call_ev, iterations,
                     "Rilancio: equity stimata nettamente superiore alla soglia richiesta.",
                     difficulty, tournament_format, tournament_stage,
+                    position, stack_bb, range_label, False, opponent_adjustment,
                 )
         return StrategyDecision(
             "call", None, equity, required, call_ev, iterations,
@@ -401,7 +402,7 @@ def choose_ai_action(
 
     bet_threshold = {
         "beginner": 0.67, "intermediate": 0.63, "advanced": 0.60,
-    }[difficulty] + profile_adjustment + format_adjustment + stage_adjustment
+    }[difficulty] + profile_adjustment + format_adjustment + stage_adjustment + opponent_adjustment
     if can_raise and equity >= bet_threshold and stack_value > 0:
         target = min(
             max(min_raise_value, pot_value / 2),
@@ -413,9 +414,11 @@ def choose_ai_action(
                 action, target, equity, required, None, iterations,
                 "Bet: equity stimata e profilo di rischio giustificano una puntata di valore.",
                 difficulty, tournament_format, tournament_stage,
+                position, stack_bb, range_label, False, opponent_adjustment,
             )
     return StrategyDecision(
         "check", None, equity, required, None, iterations,
         "Check: nessuna puntata con valore atteso sufficientemente convincente.",
         difficulty, tournament_format, tournament_stage,
+        position, stack_bb, range_label, False, opponent_adjustment,
     )

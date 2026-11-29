@@ -59,6 +59,8 @@
 
 - H7 CFR Research & Conditional Ranges: vanilla CFR regret-matching prototype on the exact Kuhn Poker toy game (six chance deals, average strategy) and heuristic postflop action-conditioned range updates that can be chained across streets. The CFR prototype is not a Texas Hold'em solver; action likelihoods are explicit heuristics, not calibrated Bayesian frequencies.
 
+- H8 Bounded Hold'em River CFR+: exact enumeration of compatible weighted private-hand pairs on a fixed five-card board, heads-up compact check/bet/fold/call tree with one bet size, CFR+ regret clipping and linearly weighted average strategies. River-only abstraction; no full Hold'em equilibrium or exploitability claim.
+
 ## Not yet implemented
 
 Rake, all-in-adjusted EV analysis, exact contribution- and side-pot-aware ICM decision valuation, exact combo/frequency opening charts, opponent-specific weighted range modeling, synchronized tournament clocks and hand histories across tables, bounty/PKO, re-entry, late registration, table draw history, final-table deal modeling, offline vision pipeline, model dataset/training, and desktop packaging.
@@ -92,3 +94,5 @@ Never treat test files that have merely been authored as passing tests.
 - GitHub Actions run 46253653495: H6 full regression after weighted hand-vs-range and range-vs-range equity, board texture classification, check/bet/call/fold EV comparison, pot-fraction sizing, stack caps and rake support: **581 passed in 16.32s** on Ubuntu with Python 3.12.16.
 
 - GitHub Actions run 46253979223: final H7 full regression after correcting player-one counterfactual regret sign and validating Kuhn equilibrium convergence, average-strategy evaluation, action-conditioned weighted ranges and blockers: **590 passed in 22.73s** on Ubuntu with Python 3.12.16.
+
+- H8 initial CI pending: tests cover weighted range-pair enumeration, blockers, strategy probability validity, board/range validation and computation-budget safeguards. Final result to be recorded after GitHub Actions completes.

@@ -109,7 +109,14 @@ def train_kuhn_cfr(iterations: int = 100_000) -> KuhnCFRResult:
         )
         opponent_reach = reach_one if player == 0 else reach_zero
         for index in range(2):
-            regret = utilities[index] - node_utility
+            # Utilities are expressed from player zero's perspective. CFR
+            # regrets must use the acting player's own utility, so player
+            # one's regret has the opposite sign.
+            regret = (
+                utilities[index] - node_utility
+                if player == 0
+                else node_utility - utilities[index]
+            )
             node.regret_sum[index] += opponent_reach * regret
         return node_utility
 

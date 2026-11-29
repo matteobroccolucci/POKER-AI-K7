@@ -28,7 +28,7 @@ def test_snapshot_payload_masks_opponent_cards_and_serializes_decimals():
 def test_page_contains_action_controls_and_no_external_assets():
     assert "Fold" in PAGE and "Check" in PAGE and "Call" in PAGE
     assert "Punta" in PAGE and "Rilancia" in PAGE and "All-in" in PAGE
-    assert "fetch('/api/action'" in PAGE
+    assert "request('/api/action'" in PAGE
     assert "https://" not in PAGE
     assert "<script" in PAGE
 
@@ -37,7 +37,7 @@ def test_server_is_localhost_only_and_validates_port():
     with pytest.raises(ValueError, match="localhost"):
         create_server(_table(), host="0.0.0.0")
     with pytest.raises(ValueError, match="port"):
-        create_server(_table(), port=0)
+        create_server(_table(), port=-1)
 
 
 def test_http_api_serves_page_state_and_action_endpoint():

@@ -7,7 +7,7 @@ import random
 from typing import Literal, Mapping, Sequence
 
 from engine.cards import Card, Deck
-from engine.hand_evaluator import evaluate_hand
+from engine.hand_evaluator import evaluate_hand_score
 from simulation.holdem import Profile, PlayerSpec
 from training.ai_strategy import StrategyDecision, choose_ai_action
 
@@ -104,8 +104,8 @@ def _preflop_strength(cards: tuple[Card, Card]) -> float:
 def _strength(seat: _Seat, board: Sequence[Card]) -> float:
     if len(board) < 3:
         return _preflop_strength(seat.hole)
-    rank = evaluate_hand((*seat.hole, *board))
-    return max(0.08, min(0.99, 0.12 + int(rank.category) * 0.085 + sum(rank.tiebreak[:2]) / 300))
+    rank = evaluate_hand_score((*seat.hole, *board))
+    return max(0.08, min(0.99, 0.12 + rank[0] * 0.085 + sum(rank[1:3]) / 300))
 
 
 class HumanVsAITable:
@@ -606,7 +606,7 @@ class HumanVsAITable:
                 previous = level
                 if not eligible or layer <= 0:
                     continue
-                scores = {seat.spec.player_id: evaluate_hand((*seat.hole, *self._board)).score for seat in eligible}
+                scores = {seat.spec.player_id: evaluate_hand_score((*seat.hole, *self._board)) for seat in eligible}
                 best = max(scores.values())
                 tied = [seat for seat in eligible if scores[seat.spec.player_id] == best]
                 share = layer / Decimal(len(tied))

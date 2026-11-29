@@ -540,6 +540,7 @@ class HumanVsAITable:
                         winners.append(winner)
         for seat in self._seats:
             self._stacks[seat.spec.player_id] = seat.stack + seat.payout
+            seat.stack = self._stacks[seat.spec.player_id]
         self._last_hand = HumanHandSummary(
             hand_id=self._hand_id,
             board=tuple(self._board),

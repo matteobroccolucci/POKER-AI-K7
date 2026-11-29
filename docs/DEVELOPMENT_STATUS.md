@@ -87,4 +87,4 @@ Never treat test files that have merely been authored as passing tests.
 
 - GitHub Actions run 46253305643: final H5 full regression after positional preflop thresholds, observed opponent tendency aggregation and sample gate, short-stack push/fold, AI decision explanations and offline review reports: **569 passed in 14.14s** on Ubuntu with Python 3.12.16.
 
-- H6 CI pending: range solver, board texture, bet sizing and decision EV tests added; final full-suite result will be recorded after GitHub Actions completes.
+- GitHub Actions run 46253653495: H6 full regression after weighted hand-vs-range and range-vs-range equity, board texture classification, check/bet/call/fold EV comparison, pot-fraction sizing, stack caps and rake support: **581 passed in 16.32s** on Ubuntu with Python 3.12.16.

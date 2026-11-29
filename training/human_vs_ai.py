@@ -176,9 +176,9 @@ class HumanVsAITable:
 
     def _start_hand(self) -> None:
         active_specs = [spec for spec in self._specs if self._stacks[spec.player_id] > 0]
-        if len(active_specs) < 2:
+        if len(active_specs) < 2 or self._stacks[self.human_id] <= 0:
             self._status = "finished"
-            self._message = "Partita terminata: meno di due giocatori hanno chips"
+            self._message = "Partita terminata: il giocatore umano è eliminato o restano meno di due giocatori"
             self._pending = []
             return
         self._hand_id += 1

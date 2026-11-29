@@ -32,6 +32,11 @@ class StrategyDecision:
     difficulty: str
     tournament_format: str
     tournament_stage: str
+    position: str = "unknown"
+    stack_bb: float | None = None
+    preflop_range: str | None = None
+    push_fold: bool = False
+    opponent_adjustment: float = 0.0
 
 
 def _decimal(name: str, value: Decimal | int | float | str) -> Decimal:
@@ -134,6 +139,67 @@ def _calculate_icm_call_ev(
         return None
 
 
+
+POSITIONS = {"UTG", "UTG1", "UTG2", "MP", "HJ", "CO", "BTN", "SB", "BB", "unknown"}
+_OPEN_THRESHOLDS = {
+    "UTG": 0.54, "UTG1": 0.52, "UTG2": 0.50, "MP": 0.48,
+    "HJ": 0.46, "CO": 0.43, "BTN": 0.39, "SB": 0.41,
+    "BB": 0.34, "unknown": 0.48,
+}
+_PUSH_THRESHOLDS = {
+    "UTG": 0.66, "UTG1": 0.63, "UTG2": 0.60, "MP": 0.58,
+    "HJ": 0.55, "CO": 0.52, "BTN": 0.48, "SB": 0.47,
+    "BB": 0.43, "unknown": 0.58,
+}
+
+
+def _preflop_score(cards: Sequence[Card]) -> float:
+    high, low = sorted((card.rank for card in cards), reverse=True)
+    gap = high - low
+    if high == low:
+        return min(0.99, 0.55 + (high - 2) * 0.035)
+    score = 0.35 * ((high - 2) / 12) + 0.20 * ((low - 2) / 12)
+    if cards[0].suit == cards[1].suit:
+        score += 0.08
+    if gap == 1:
+        score += 0.05
+    elif gap == 2:
+        score += 0.02
+    elif gap >= 4:
+        score -= 0.035 * (gap - 3)
+    return max(0.02, min(0.90, score))
+
+
+def _position_for_seat(position: str) -> str:
+    if not isinstance(position, str):
+        raise TypeError("position must be a string")
+    normalized = position.upper()
+    if normalized not in POSITIONS:
+        raise ValueError("unsupported position")
+    return normalized
+
+
+def _validate_opponent_tendencies(values: Mapping[str, float] | None) -> dict[str, float]:
+    if values is None:
+        return {}
+    if not isinstance(values, Mapping):
+        raise TypeError("opponent_tendencies must be a mapping")
+    allowed = {"vpip", "pfr", "aggression", "fold_to_bet", "sample_count"}
+    if set(values) - allowed:
+        raise ValueError("unsupported opponent tendency field")
+    result: dict[str, float] = {}
+    for key, value in values.items():
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            raise ValueError(f"{key} must be a finite number")
+        if key == "sample_count":
+            if value < 0 or int(value) != value:
+                raise ValueError("sample_count must be a non-negative integer")
+        elif not 0 <= value <= 1:
+            raise ValueError(f"{key} must be between 0 and 1")
+        result[key] = float(value)
+    return result
+
+
 def choose_ai_action(
     hole_cards: Sequence[Card],
     board: Sequence[Card],
@@ -154,6 +220,9 @@ def choose_ai_action(
     icm_stacks: Mapping[str, Decimal | int | float | str] | None = None,
     icm_payouts: Sequence[Decimal | int | float | str] | None = None,
     player_id: str | None = None,
+    position: str = "unknown",
+    big_blind: Decimal | int | float | str = "1",
+    opponent_tendencies: Mapping[str, float] | None = None,
 ) -> StrategyDecision:
     """Choose a legal training action using Monte Carlo equity and call EV.
 
@@ -178,6 +247,8 @@ def choose_ai_action(
         raise ValueError("opponent_count must be between 1 and 8")
     if not isinstance(can_raise, bool):
         raise TypeError("can_raise must be a boolean")
+    position = _position_for_seat(position)
+    tendencies = _validate_opponent_tendencies(opponent_tendencies)
     if seed is not None and (isinstance(seed, bool) or not isinstance(seed, int)):
         raise TypeError("seed must be an integer or None")
 
@@ -187,6 +258,9 @@ def choose_ai_action(
     committed_value = _decimal("street_committed", street_committed)
     current_bet_value = _decimal("current_bet", current_bet)
     min_raise_value = _decimal("min_raise", min_raise)
+    big_blind_value = _decimal("big_blind", big_blind)
+    if big_blind_value <= 0:
+        raise ValueError("big_blind must be positive")
     if stack_value <= 0 or call_value > stack_value:
         raise ValueError("call amount cannot exceed a positive stack")
     if committed_value > current_bet_value and current_bet_value > 0:
@@ -220,16 +294,85 @@ def choose_ai_action(
     }[tournament_stage]
     if tournament_format == "cash":
         stage_adjustment = 0.0
-    risk_adjustment = profile_adjustment + format_adjustment + stage_adjustment
+    opponent_adjustment = 0.0
+    if tendencies.get("sample_count", 0) >= 10:
+        if tendencies.get("fold_to_bet", 0.0) >= 0.55:
+            opponent_adjustment -= 0.035
+        if tendencies.get("aggression", 0.0) >= 0.60:
+            opponent_adjustment += 0.025
+        if tendencies.get("vpip", 0.0) >= 0.40:
+            opponent_adjustment += 0.015
+    risk_adjustment = profile_adjustment + format_adjustment + stage_adjustment + opponent_adjustment
+    stack_bb = float(stack_value / big_blind_value)
+    preflop_score = _preflop_score(hero) if not community else None
+    open_threshold = _OPEN_THRESHOLDS[position]
+    push_threshold = _PUSH_THRESHOLDS[position]
+    range_label = None
+    if preflop_score is not None:
+        range_label = "premium" if preflop_score >= 0.72 else "value" if preflop_score >= open_threshold else "marginal" if preflop_score >= open_threshold - 0.10 else "fold-range"
+        if call_value == 0 and preflop_score < open_threshold:
+            return StrategyDecision(
+                "check", None, equity, 0.0, None, iterations,
+                f"Check: mano fuori dal range di apertura stimato per {position}.",
+                difficulty, tournament_format, tournament_stage,
+                position, stack_bb, range_label, False, opponent_adjustment,
+            )
+        if call_value > 0 and preflop_score < max(0.02, open_threshold - min(0.15, price * 0.45)):
+            return StrategyDecision(
+                "fold", None, equity, required, None, iterations,
+                f"Fold: mano fuori dal range di continuazione stimato per {position}.",
+                difficulty, tournament_format, tournament_stage,
+                position, stack_bb, range_label, False, opponent_adjustment,
+            )
     required = min(0.98, price + risk_adjustment) if call_value else 0.0
     call_ev = None
+    if preflop_score is not None and stack_bb <= 12:
+        threshold = push_threshold + max(0.0, stage_adjustment) * 0.35 + opponent_adjustment
+        if call_value > 0:
+            call_ev = calculate_call_ev(float(pot_value), float(call_value), equity).ev
+            threshold = max(0.30, threshold - min(0.12, price * 0.35))
+            if preflop_score < threshold or equity < price + max(0.0, risk_adjustment):
+                return StrategyDecision(
+                    "fold", None, equity, required, call_ev, iterations,
+                    f"Push/fold: fold contro il prezzo richiesto; stack {stack_bb:.1f} BB, posizione {position}.",
+                    difficulty, tournament_format, tournament_stage,
+                    position, stack_bb, range_label, True, opponent_adjustment,
+                )
+            if can_raise and stack_value > call_value:
+                return StrategyDecision(
+                    "all_in", committed_value + stack_value, equity, required, call_ev, iterations,
+                    f"Push/fold: shove per stack di {stack_bb:.1f} BB in posizione {position}.",
+                    difficulty, tournament_format, tournament_stage,
+                    position, stack_bb, range_label, True, opponent_adjustment,
+                )
+            return StrategyDecision(
+                "call", None, equity, required, call_ev, iterations,
+                f"Push/fold: call all-in per stack di {stack_bb:.1f} BB.",
+                difficulty, tournament_format, tournament_stage,
+                position, stack_bb, range_label, True, opponent_adjustment,
+            )
+        if can_raise and preflop_score >= threshold:
+            return StrategyDecision(
+                "all_in", committed_value + stack_value, equity, required, None, iterations,
+                f"Push/fold: shove di apertura per stack di {stack_bb:.1f} BB in posizione {position}.",
+                difficulty, tournament_format, tournament_stage,
+                position, stack_bb, range_label, True, opponent_adjustment,
+            )
+        return StrategyDecision(
+            "check", None, equity, required, None, iterations,
+            f"Push/fold: check con mano sotto soglia per {position}.",
+            difficulty, tournament_format, tournament_stage,
+            position, stack_bb, range_label, True, opponent_adjustment,
+        )
     if call_value > 0:
+        call_ev = calculate_call_ev(float(pot_value), float(call_value), equity).ev
         call_ev = calculate_call_ev(float(pot_value), float(call_value), equity).ev
         if icm_call_ev is not None and icm_call_ev <= 0:
             return StrategyDecision(
                 "fold", None, equity, required, call_ev, iterations,
                 "Fold: il valore atteso ICM della chiamata non supera quello del fold.",
                 difficulty, tournament_format, tournament_stage,
+                position, stack_bb, range_label, False, opponent_adjustment,
             )
         if equity < required or call_ev < 0 and equity < price + max(0.02, risk_adjustment):
             return StrategyDecision(
@@ -253,6 +396,7 @@ def choose_ai_action(
             "call", None, equity, required, call_ev, iterations,
             "Call: equity stimata sufficiente rispetto al prezzo della chiamata.",
             difficulty, tournament_format, tournament_stage,
+            position, stack_bb, range_label, False, opponent_adjustment,
         )
 
     bet_threshold = {

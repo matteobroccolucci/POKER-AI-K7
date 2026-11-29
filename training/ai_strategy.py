@@ -98,7 +98,7 @@ def _calculate_icm_call_ev(
             return None
         hero = stacks[player_id]
         opponents = [name for name in stacks if name != player_id]
-        if not opponents or hero <= call:
+        if not opponents or hero < call:
             return None
         # The exact ICM implementation is intentionally bounded to final-table/SNG fields.
         if len(stacks) > 9:

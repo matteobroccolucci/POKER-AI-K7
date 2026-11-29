@@ -51,6 +51,24 @@ def snapshot_payload(snapshot: HumanVsAISnapshot) -> dict:
             }
             for item in snapshot.actions
         ],
+        "ai_decisions": [
+            {
+                "action": item.action,
+                "raise_to": str(item.raise_to) if item.raise_to is not None else None,
+                "equity": item.equity,
+                "required_equity": item.required_equity,
+                "call_ev": item.call_ev,
+                "iterations": item.iterations,
+                "rationale": item.rationale,
+                "difficulty": item.difficulty,
+                "position": item.position,
+                "stack_bb": item.stack_bb,
+                "preflop_range": item.preflop_range,
+                "push_fold": item.push_fold,
+                "opponent_adjustment": item.opponent_adjustment,
+            }
+            for item in snapshot.ai_decisions
+        ],
         "last_hand": None if snapshot.last_hand is None else {
             "winners": list(snapshot.last_hand.winners),
             "pot": str(snapshot.last_hand.pot),
@@ -107,6 +125,7 @@ function render(s){
  $('next').classList.toggle('hidden',s.status!=='complete');
  const actions=$('actions');actions.replaceChildren();
  for(const a of s.actions){actions.append(el('li','',a.player_id+' · '+a.street+' · '+a.action+' · '+a.amount));}
+ if(s.ai_decisions?.length){actions.append(el('li','tag','Analisi decisioni AI'));for(const d of s.ai_decisions.slice(-8)){actions.append(el('li','',d.position+' · '+d.action+' · equity '+(d.equity*100).toFixed(1)+'% · '+d.rationale));}}
  if(s.last_hand){$('message').textContent='Vincitori: '+s.last_hand.winners.join(', ')+' · Piatto: '+s.last_hand.pot;}
 }
 async function refresh(){try{render(await request('/api/state'));}catch(e){$('message').textContent=e.message;}}

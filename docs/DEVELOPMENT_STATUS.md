@@ -51,10 +51,11 @@
 - GitHub Actions run 46248879148: full regression after G4 Poker Coach and README/status integration, including prioritized study plans, all G3 finding mappings, low-sample safeguards, mismatched-report rejection, deterministic output and parameter validation: **481 passed in 2.51s** on Ubuntu with Python 3.12.16.
 - GitHub Actions run 46249241548: full regression after G5 report generation, including Markdown output, chronological ordering, stake breakdowns, session comparison, optional coaching section, empty/zero-denominator cases and input validation: **496 passed in 3.57s** on Ubuntu with Python 3.12.16.
 - No pytest or Python test-file warnings in the latest G2 run.
+- GitHub Actions run 46252103950: full regression after H3 strategic AI integration, SNG/MTT context, seeded Monte Carlo decisions, call-EV thresholds, difficulty levels, short-stack call handling and invalid-configuration tests: **546 passed in 9.00s** on Ubuntu with Python 3.12.16.
 
 ## Not yet implemented
 
-Rake, all-in-adjusted EV analysis, advanced opponent profiling beyond the G2 statistics and G3 heuristic signals, offline vision pipeline, model dataset/training, desktop packaging, and tournament-specific satellite features such as bounty/PKO, re-entry, late registration, table draw history and final-table deal modeling.
+Rake, all-in-adjusted EV analysis, full ICM-aware action selection, position-specific opening ranges, opponent-specific weighted range modeling, human-playable multi-table MTT lifecycle, bounty/PKO, re-entry, late registration, table draw history, final-table deal modeling, offline vision pipeline, model dataset/training, and desktop packaging.
 
 ## QA gate
 

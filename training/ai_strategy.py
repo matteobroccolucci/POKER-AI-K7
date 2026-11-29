@@ -4,11 +4,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
 import math
-from typing import Literal, Sequence
+from typing import Literal, Mapping, Sequence
 
 from engine.cards import Card, validate_cards
 from engine.ev import calculate_call_ev
 from engine.monte_carlo import calculate_monte_carlo_equity
+from simulation.tournament import calculate_icm
 
 Difficulty = Literal["beginner", "intermediate", "advanced"]
 TournamentFormat = Literal["cash", "sng", "mtt"]
@@ -45,6 +46,94 @@ def _decimal(name: str, value: Decimal | int | float | str) -> Decimal:
     return result
 
 
+
+def _icm_hero_value(stacks: Mapping[str, Decimal], payouts: Sequence[Decimal], player_id: str) -> Decimal:
+    active = {name: amount for name, amount in stacks.items() if amount > 0}
+    if len(active) < 2:
+        return Decimal("0")
+    return calculate_icm(active, payouts[:len(active)]).as_dict()[player_id]
+
+
+def _distribute_pro_rata(
+    stacks: dict[str, Decimal], recipients: Sequence[str], amount: Decimal
+) -> None:
+    if amount <= 0 or not recipients:
+        return
+    total = sum((stacks[name] for name in recipients), Decimal("0"))
+    if total <= 0:
+        share = amount / Decimal(len(recipients))
+        for index, name in enumerate(recipients):
+            stacks[name] += share
+        return
+    remaining = amount
+    for index, name in enumerate(recipients):
+        share = remaining if index == len(recipients) - 1 else amount * stacks[name] / total
+        stacks[name] += share
+        remaining -= share
+
+
+def _calculate_icm_call_ev(
+    stacks_input: Mapping[str, Decimal | int | float | str],
+    payouts_input: Sequence[Decimal | int | float | str],
+    player_id: str,
+    pot: Decimal,
+    call: Decimal,
+    win_probability: float,
+    tie_probability: float,
+    loss_probability: float,
+    equity: float,
+) -> float | None:
+    """Approximate ICM call EV; pot transfers to opponents pro-rata on fold/loss.
+
+    Exact ICM payouts are calculated for each modeled outcome. Pot ownership
+    is approximated because the decision context does not carry every
+    opponent's contribution and side-pot eligibility.
+    """
+    try:
+        stacks = {name: _decimal(f"icm_stacks[{name}]", value) for name, value in stacks_input.items()}
+        if any(value <= 0 for value in stacks.values()) or player_id not in stacks:
+            return None
+        payouts = tuple(_decimal("icm_payout", value) for value in payouts_input)
+        if not payouts or len(payouts) > len(stacks):
+            return None
+        hero = stacks[player_id]
+        opponents = [name for name in stacks if name != player_id]
+        if not opponents or hero <= call:
+            return None
+        # The exact ICM implementation is intentionally bounded to final-table/SNG fields.
+        if len(stacks) > 9:
+            return None
+
+        fold_state = dict(stacks)
+        _distribute_pro_rata(fold_state, opponents, pot)
+        fold_value = _icm_hero_value(fold_state, payouts, player_id)
+
+        win_state = dict(stacks)
+        win_state[player_id] += pot
+        win_value = _icm_hero_value(win_state, payouts, player_id)
+
+        loss_state = dict(stacks)
+        loss_state[player_id] -= call
+        _distribute_pro_rata(loss_state, opponents, pot + call)
+        loss_value = _icm_hero_value(loss_state, payouts, player_id)
+
+        tie_share = max(0.0, min(1.0, (equity - win_probability) / tie_probability)) if tie_probability else 0.0
+        tie_state = dict(stacks)
+        hero_share = Decimal(str(tie_share)) * (pot + call)
+        tie_state[player_id] = tie_state[player_id] - call + hero_share
+        _distribute_pro_rata(tie_state, opponents, (pot + call) - hero_share)
+        tie_value = _icm_hero_value(tie_state, payouts, player_id)
+
+        expected = (
+            Decimal(str(win_probability)) * win_value
+            + Decimal(str(tie_probability)) * tie_value
+            + Decimal(str(loss_probability)) * loss_value
+        )
+        return float(expected - fold_value)
+    except (ValueError, TypeError, ArithmeticError, KeyError):
+        return None
+
+
 def choose_ai_action(
     hole_cards: Sequence[Card],
     board: Sequence[Card],
@@ -62,6 +151,9 @@ def choose_ai_action(
     tournament_format: TournamentFormat = "sng",
     tournament_stage: TournamentStage = "middle",
     seed: int | None = None,
+    icm_stacks: Mapping[str, Decimal | int | float | str] | None = None,
+    icm_payouts: Sequence[Decimal | int | float | str] | None = None,
+    player_id: str | None = None,
 ) -> StrategyDecision:
     """Choose a legal training action using Monte Carlo equity and call EV.
 
@@ -107,6 +199,17 @@ def choose_ai_action(
     )
     equity = equity_result.equity
     price = float(call_value / (pot_value + call_value)) if call_value else 0.0
+    icm_call_ev = None
+    if (
+        call_value > 0 and icm_stacks is not None and icm_payouts is not None
+        and player_id is not None and player_id in icm_stacks
+        and 2 <= len(icm_stacks) <= 9
+    ):
+        icm_call_ev = _calculate_icm_call_ev(
+            icm_stacks, icm_payouts, player_id, pot_value, call_value,
+            equity_result.win_probability, equity_result.tie_probability,
+            equity_result.loss_probability, equity_result.equity,
+        )
     profile_adjustment = {
         "tight": 0.045, "balanced": 0.0, "aggressive": -0.025,
         "calling_station": -0.065, "random": 0.015,
@@ -122,6 +225,12 @@ def choose_ai_action(
     call_ev = None
     if call_value > 0:
         call_ev = calculate_call_ev(float(pot_value), float(call_value), equity).ev
+        if icm_call_ev is not None and icm_call_ev <= 0:
+            return StrategyDecision(
+                "fold", None, equity, required, call_ev, iterations,
+                "Fold: il valore atteso ICM della chiamata non supera quello del fold.",
+                difficulty, tournament_format, tournament_stage,
+            )
         if equity < required or call_ev < 0 and equity < price + max(0.02, risk_adjustment):
             return StrategyDecision(
                 "fold", None, equity, required, call_ev, iterations,

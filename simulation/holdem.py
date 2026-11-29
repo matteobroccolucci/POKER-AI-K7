@@ -6,7 +6,7 @@ import random
 from typing import Literal, Sequence
 
 from engine.cards import Card, Deck
-from engine.hand_evaluator import evaluate_hand
+from engine.hand_evaluator import evaluate_hand_score
 
 Profile = Literal["tight", "balanced", "aggressive", "calling_station", "random"]
 STREETS = ("preflop", "flop", "turn", "river")
@@ -101,8 +101,8 @@ def _preflop_strength(hole: Sequence[Card]) -> float:
 def _hand_strength(player: _PlayerState, board: Sequence[Card]) -> float:
     if len(board) < 3:
         return _preflop_strength(player.hole)
-    rank = evaluate_hand((*player.hole, *board))
-    return max(0.08, min(0.99, 0.12 + int(rank.category) * 0.085 + sum(rank.tiebreak[:2]) / 300))
+    rank = evaluate_hand_score((*player.hole, *board))
+    return max(0.08, min(0.99, 0.12 + rank[0] * 0.085 + sum(rank[1:3]) / 300))
 
 
 def _choose_action(
@@ -183,7 +183,7 @@ def _award_pots(players: list[_PlayerState], board: Sequence[Card]) -> tuple[str
         if not eligible or side_pot <= 0:
             continue
         scores = {
-            player.spec.player_id: evaluate_hand((*player.hole, *board)).score
+            player.spec.player_id: evaluate_hand_score((*player.hole, *board))
             for player in eligible
         }
         best = max(scores.values())

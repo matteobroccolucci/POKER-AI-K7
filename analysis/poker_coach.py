@@ -137,7 +137,7 @@ def build_coaching_report(
             progress_check=progress_check,
         ))
 
-    high_priority = sum(item.priority == "high" for item in recommendations)
+    high_priority = sum(item.severity == "high" for item in leak_report.findings)
     if analysis.hands_analyzed == 0:
         summary = "Nessuna mano analizzata: importa uno storico prima di creare un piano."
     elif not leak_report.findings and leak_report.insufficient_sample:

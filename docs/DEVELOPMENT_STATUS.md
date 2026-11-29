@@ -66,3 +66,6 @@ For every module:
 5. Record exact runtime results and platform.
 
 Never treat test files that have merely been authored as passing tests.
+
+- G6 Dashboard: rendering HTML statico e responsive da report G5; KPI, grafici SVG bankroll e profit/loss, tabelle per limite/sessione e coaching G4 opzionale. Output autosufficiente senza JavaScript, CDN o dipendenze aggiuntive; escaping dei contenuti dinamici e confini offline verificati.
+- GitHub Actions run 46249881527: full regression dopo G6 Dashboard, inclusi escaping HTML/SVG, report vuoti, valori negativi/zero, campioni singoli, coaching e assenza di asset remoti: **506 passed in 2.37s** su Ubuntu con Python 3.12.16.

@@ -102,3 +102,5 @@ Never treat test files that have merely been authored as passing tests.
 
 - H8.1 adaptive computation: Monte Carlo now supports optional threshold-based stopping with an anytime-valid Hoeffding confidence sequence, minimum samples, fixed batch checks, hard maximum iterations and explicit method/stopping metadata. H3 defaults remain unchanged pending target-hardware benchmark evidence.
 - H8.1 benchmark: added `benchmarks/benchmark_engine.py` for flop/turn/river throughput, 1/2/6/8 opponents, H3 decision latency and adaptive sample counts. Timings are local diagnostics, not CI assertions.
+
+- GitHub Actions run 46305017971: H8.1 adaptive Monte Carlo confidence-sequence tests and full regression suite: **613 passed in 12.29s** on Ubuntu with Python 3.12.16. Local timing benchmark added but not yet measured on target hardware.

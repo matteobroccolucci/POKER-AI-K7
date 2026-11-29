@@ -173,7 +173,7 @@ def _preflop_score(cards: Sequence[Card]) -> float:
 def _position_for_seat(position: str) -> str:
     if not isinstance(position, str):
         raise TypeError("position must be a string")
-    normalized = position.upper()
+    normalized = "unknown" if position.lower() == "unknown" else position.upper()
     if normalized not in POSITIONS:
         raise ValueError("unsupported position")
     return normalized

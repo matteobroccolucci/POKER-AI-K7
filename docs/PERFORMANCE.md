@@ -83,3 +83,8 @@ Speed changes must preserve seeded reproducibility where promised, weighted comb
 
 
 Adaptive sampling correctness is covered by tests for minimum sample enforcement, threshold separation, full-budget fallback, reproducibility and invalid configuration. Sequential intervals are intentionally wider than fixed-sample normal intervals; early stopping may therefore be uncommon, especially with multiway pot-share variance.
+
+
+## H8.1 CI verification
+
+GitHub Actions run 46305017971 on Ubuntu / Python 3.12.16: **613 passed in 12.29s**, including adaptive stopping validation and the existing full regression suite. The benchmark script itself is opt-in and was not run on the hosted CI runner; collect its output on the target Windows machine before claiming real-world latency improvements.

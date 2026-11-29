@@ -124,6 +124,74 @@ def evaluate_hand(cards: Sequence[Card]) -> HandRank:
     return max(evaluate_five(combo) for combo in combinations(hand, 5))
 
 
+
+def evaluate_hand_score(cards: Sequence[Card]) -> tuple[int, ...]:
+    """Fast score-only evaluator for 5–7 cards, for Monte Carlo hot loops."""
+    hand = validate_cards(cards)
+    if len(hand) not in (5, 6, 7):
+        raise ValueError("evaluate_hand_score requires 5, 6 or 7 unique cards")
+
+    rank_counts = Counter(card.rank for card in hand)
+    ranks_desc = sorted(rank_counts, reverse=True)
+    suit_ranks: dict[str, list[int]] = {}
+    for card in hand:
+        suit_ranks.setdefault(card.suit, []).append(card.rank)
+
+    flush_ranks = next(
+        (sorted(ranks, reverse=True) for ranks in suit_ranks.values() if len(ranks) >= 5),
+        None,
+    )
+    if flush_ranks is not None:
+        straight_flush_high = _straight_high(flush_ranks)
+        if straight_flush_high is not None:
+            if straight_flush_high == 14:
+                return (int(HandCategory.ROYAL_FLUSH),)
+            return (int(HandCategory.STRAIGHT_FLUSH), straight_flush_high)
+
+    groups = sorted(
+        ((count, rank) for rank, count in rank_counts.items()),
+        reverse=True,
+    )
+    if groups[0][0] == 4:
+        quad = groups[0][1]
+        kicker = max(rank for rank in ranks_desc if rank != quad)
+        return (int(HandCategory.FOUR_OF_A_KIND), quad, kicker)
+
+    trips = sorted((rank for rank, count in rank_counts.items() if count >= 3), reverse=True)
+    pairs = sorted((rank for rank, count in rank_counts.items() if count >= 2), reverse=True)
+    if trips:
+        full_house_pairs = sorted(
+            [rank for rank in trips[1:]] + [rank for rank in pairs if rank != trips[0]],
+            reverse=True,
+        )
+        if full_house_pairs:
+            return (int(HandCategory.FULL_HOUSE), trips[0], full_house_pairs[0])
+
+    if flush_ranks is not None:
+        return (int(HandCategory.FLUSH), *flush_ranks[:5])
+
+    straight_high = _straight_high(ranks_desc)
+    if straight_high is not None:
+        return (int(HandCategory.STRAIGHT), straight_high)
+
+    if trips:
+        trip = trips[0]
+        kickers = [rank for rank in ranks_desc for _ in range(rank_counts[rank]) if rank != trip]
+        return (int(HandCategory.THREE_OF_A_KIND), trip, *kickers[:2])
+
+    if len(pairs) >= 2:
+        high_pair, low_pair = pairs[:2]
+        kicker = max(rank for rank in ranks_desc if rank not in (high_pair, low_pair))
+        return (int(HandCategory.TWO_PAIR), high_pair, low_pair, kicker)
+
+    if pairs:
+        pair = pairs[0]
+        kickers = [rank for rank in ranks_desc for _ in range(rank_counts[rank]) if rank != pair]
+        return (int(HandCategory.ONE_PAIR), pair, *kickers[:3])
+
+    return (int(HandCategory.HIGH_CARD), *ranks_desc[:5])
+
+
 def evaluate_showdown(
     players: dict[str, Sequence[Card]], board: Sequence[Card]
 ) -> list[str]:

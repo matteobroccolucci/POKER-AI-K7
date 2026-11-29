@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 import random
-from typing import Literal, Sequence
+from typing import Literal, Mapping, Sequence
 
 from engine.cards import Card, Deck
 from engine.hand_evaluator import evaluate_hand
@@ -125,6 +125,10 @@ class HumanVsAITable:
         ai_difficulty: str = "intermediate",
         tournament_format: str = "sng",
         tournament_stage: str = "middle",
+        ante: Decimal | int | float | str = "0",
+        button_id: str | None = None,
+        icm_stacks: Mapping[str, Decimal | int | float | str] | None = None,
+        icm_payouts: Sequence[Decimal | int | float | str] | None = None,
     ) -> None:
         if not isinstance(players, Sequence) or isinstance(players, (str, bytes)):
             raise TypeError("players must be a sequence of PlayerSpec objects")
@@ -142,6 +146,7 @@ class HumanVsAITable:
             raise TypeError("seed must be an integer or None")
         self._sb = self._amount("small_blind", small_blind, positive=True)
         self._bb = self._amount("big_blind", big_blind, positive=True)
+        self._ante = self._amount("ante", ante)
         if self._sb > self._bb:
             raise ValueError("small_blind cannot exceed big_blind")
         if ai_difficulty not in {"beginner", "intermediate", "advanced"}:
@@ -153,12 +158,20 @@ class HumanVsAITable:
         self.ai_difficulty = ai_difficulty
         self.tournament_format = tournament_format
         self.tournament_stage = tournament_stage
+        if button_id is not None and button_id not in ids:
+            raise ValueError("button_id must match one player_id at this table")
+        if icm_stacks is not None and (not isinstance(icm_stacks, Mapping) or human_id not in icm_stacks):
+            raise ValueError("icm_stacks must be a mapping containing the human_id")
+        if icm_payouts is not None and (not isinstance(icm_payouts, Sequence) or isinstance(icm_payouts, (str, bytes)) or not icm_payouts):
+            raise ValueError("icm_payouts must be a non-empty sequence")
+        self._icm_stacks = dict(icm_stacks) if icm_stacks is not None else None
+        self._icm_payouts = tuple(icm_payouts) if icm_payouts is not None else None
         self._specs = specs
         self.human_id = human_id
         self._seed = seed
         self._rng = random.Random(seed)
         self._stacks = {item.player_id: item.stack for item in specs}
-        self._dealer_index = -1
+        self._dealer_index = (ids.index(button_id) - 1) if button_id is not None else -1
         self._hand_id = 0
         self._seats: list[_Seat] = []
         self._board: list[Card] = []
@@ -215,6 +228,9 @@ class HumanVsAITable:
         self._deck.shuffle()
         for seat in self._seats:
             seat.hole = tuple(self._deck.draw(2))
+        if self._ante > 0:
+            for seat in self._seats:
+                self._post_ante(seat)
         button_id = self._specs[self._dealer_index].player_id
         button = next(i for i, seat in enumerate(self._seats) if seat.spec.player_id == button_id)
         if len(self._seats) == 2:
@@ -231,6 +247,13 @@ class HumanVsAITable:
 
     def _seat(self, player_id: str) -> _Seat:
         return next(seat for seat in self._seats if seat.spec.player_id == player_id)
+
+    def _post_ante(self, seat: _Seat) -> None:
+        paid = min(seat.stack, self._ante)
+        seat.stack -= paid
+        seat.committed += paid
+        self._pot += paid
+        self._actions.append(HumanActionRecord(seat.spec.player_id, "preflop", "ante", paid))
 
     def _post_blind(self, index: int, amount: Decimal, label: str) -> None:
         seat = self._seats[index]
@@ -455,6 +478,9 @@ class HumanVsAITable:
             tournament_format=self.tournament_format,
             tournament_stage=self.tournament_stage,
             seed=self._rng.randrange(0, 2**63),
+            icm_stacks=self._icm_stacks,
+            icm_payouts=self._icm_payouts,
+            player_id=seat.spec.player_id,
         )
         self._apply_action(seat, decision.action, decision.raise_to)
 

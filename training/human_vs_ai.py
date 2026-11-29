@@ -443,7 +443,7 @@ class HumanVsAITable:
             seat.hole,
             self._board,
             pot=self._pot,
-            call_amount=self._to_call(seat),
+            call_amount=min(self._to_call(seat), seat.stack),
             stack=seat.stack,
             street_committed=seat.street_committed,
             current_bet=self._current_bet,

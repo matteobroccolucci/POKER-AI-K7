@@ -173,7 +173,7 @@ class TournamentTrainingSession:
             return ()
         table_count = (len(active) + 8) // 9
         base_size, extra = divmod(len(active), table_count)
-        ordered = [self.human_id] + [name for name in active if name != self.human_id]
+        ordered = ([self.human_id] + [name for name in active if name != self.human_id]) if self.human_id in active else active
         groups = []
         cursor = 0
         for index in range(table_count):

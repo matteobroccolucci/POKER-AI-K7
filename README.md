@@ -24,6 +24,7 @@ Offline-first Texas Hold'em training, simulation, and post-session analysis proj
 - H6 Poker Solver & Range Intelligence: heads-up weighted-range equity, board-texture classification, check/bet/call/fold EV comparison, pot-fraction sizing candidates, optional range-vs-range analysis and explicit model assumptions.
 - H7 CFR Research & Conditional Ranges: vanilla CFR with average strategy on the fully enumerable Kuhn Poker toy game, plus heuristic postflop action-conditioned weighted ranges for sequential offline hand review. The CFR prototype is not a Hold'em solver.
 - H8 Bounded Hold'em River CFR+: exact compatible weighted combo-pair enumeration, fixed five-card board, one bet size and a compact heads-up check/bet/fold/call tree; CFR+ regret clipping and linearly weighted average strategies. Explicitly river-only and not a full no-limit GTO solver.
+- Performance: direct score-only hand evaluator for simulation hot paths, precomputed cumulative weighted-range sampling, and early CFR+ computation-budget checks. See [performance review](docs/PERFORMANCE.md).
 - Future work: offline card recognition, behavioral analytics, richer opponent models, and desktop packaging.
 
 ## Safety and platform boundaries

@@ -210,7 +210,7 @@ def evaluate_showdown(
         if set(seen).intersection(validated):
             raise ValueError("duplicate card between players or board")
         seen.extend(validated)
-        ranks[player_id] = evaluate_hand((*validated, *community)).score
+        ranks[player_id] = evaluate_hand_score((*validated, *community))
 
     best = max(ranks.values())
     return [player_id for player_id, score in ranks.items() if score == best]

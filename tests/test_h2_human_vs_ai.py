@@ -124,3 +124,15 @@ def test_opponent_cards_revealed_only_after_showdown_and_not_for_folded_players(
     snap = table.act("fold")
     assert snap.status == "complete"
     assert all(s.hole_cards is None for s in snap.seats if not s.is_human)
+
+
+
+def test_human_elimination_ends_match_instead_of_running_ai_only_hands():
+    table = HumanVsAITable(_players(), "hero", seed=29)
+    table._stacks["hero"] = Decimal("0")
+    snap = table.next_hand() if table.snapshot().status == "complete" else None
+    if snap is None:
+        table._status = "complete"
+        snap = table.next_hand()
+    assert snap.status == "finished"
+    assert "umano" in snap.message

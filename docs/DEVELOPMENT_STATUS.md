@@ -55,6 +55,8 @@
 
 - H5 Advanced Poker Intelligence: range preflop per posizione (soglie euristiche), push/fold fino a 12 BB, adattamento a VPIP/PFR/aggressività/fold osservati con gate minimo di 10 decisioni, registro delle decisioni AI con equity/EV/razionale e report Markdown offline. Le letture avversarie sono aggregate a livello tavolo, non range specifici per singolo avversario.
 
+- H6 Poker Solver & Range Intelligence: API offline heads-up per equity mano-vs-range e range-vs-range, texture board, EV check/bet/call/fold e sizing a frazioni del piatto. Fold frequency esplicita, stack cap, rake opzionale e assunzioni/limiti documentati; non è un solver GTO.
+
 ## Not yet implemented
 
 Rake, all-in-adjusted EV analysis, exact contribution- and side-pot-aware ICM decision valuation, exact combo/frequency opening charts, opponent-specific weighted range modeling, synchronized tournament clocks and hand histories across tables, bounty/PKO, re-entry, late registration, table draw history, final-table deal modeling, offline vision pipeline, model dataset/training, and desktop packaging.
@@ -84,3 +86,5 @@ Never treat test files that have merely been authored as passing tests.
 - GitHub Actions run 46252566292: H4 full regression after human-playable SNG/MTT sessions, ante posting, blind-level progression, balanced parallel tables, AI-only round simulation, ICM-aware call valuation, tournament web API, and localhost-only binding: **559 passed in 13.15s** on Ubuntu with Python 3.12.16.
 
 - GitHub Actions run 46253305643: final H5 full regression after positional preflop thresholds, observed opponent tendency aggregation and sample gate, short-stack push/fold, AI decision explanations and offline review reports: **569 passed in 14.14s** on Ubuntu with Python 3.12.16.
+
+- H6 CI pending: range solver, board texture, bet sizing and decision EV tests added; final full-suite result will be recorded after GitHub Actions completes.

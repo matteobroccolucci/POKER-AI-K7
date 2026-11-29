@@ -69,3 +69,6 @@ Never treat test files that have merely been authored as passing tests.
 
 - G6 Dashboard: rendering HTML statico e responsive da report G5; KPI, grafici SVG bankroll e profit/loss, tabelle per limite/sessione e coaching G4 opzionale. Output autosufficiente senza JavaScript, CDN o dipendenze aggiuntive; escaping dei contenuti dinamici e confini offline verificati.
 - GitHub Actions run 46249881527: full regression dopo G6 Dashboard, inclusi escaping HTML/SVG, report vuoti, valori negativi/zero, campioni singoli, coaching e assenza di asset remoti: **506 passed in 2.37s** su Ubuntu con Python 3.12.16.
+
+- H1 Training Table: controller di sessione offline basato sul simulatore F1/F2, tavoli 2–9 giocatori, stack persistenti, avanzamento singolo/batch, seed riproducibile, reset, snapshot immutabili e renderer HTML responsive di board, piatto, stack e azioni. Le carte private dei giocatori foldati restano nascoste anche allo showdown. Non è ancora una modalità human-vs-AI con input manuale.
+- GitHub Actions run 46250480796: full regression dopo H1 e hardening QA, inclusi reset deterministico, conservazione chips, configurazione blinds, escaping HTML e privacy delle carte: **518 passed in 3.67s** su Ubuntu con Python 3.12.16.

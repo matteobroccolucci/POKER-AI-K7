@@ -2,7 +2,7 @@
 
 from training.table import TrainingSeat, TrainingTable, TrainingTableSnapshot, render_training_table_html
 from training.ai_strategy import StrategyDecision, choose_ai_action
-from training.tournament_session import TournamentSessionSnapshot, TournamentStanding, TournamentTrainingSession
+from training.tournament_session import TournamentTrainingSnapshot, TournamentStanding, TournamentTrainingSession
 from training.human_vs_ai import (
     HumanActionRecord,
     HumanHandSummary,
@@ -12,7 +12,7 @@ from training.human_vs_ai import (
 )
 
 __all__ = [
-    "TournamentSessionSnapshot",
+    "TournamentTrainingSnapshot",
     "TournamentStanding",
     "TournamentTrainingSession",
     "StrategyDecision",

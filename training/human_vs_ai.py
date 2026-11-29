@@ -462,6 +462,11 @@ class HumanVsAITable:
 
     def _ai_act(self, seat: _Seat) -> None:
         opponents = sum(1 for other in self._seats if other.spec.player_id != seat.spec.player_id and not other.folded)
+        current_icm_stacks = None
+        if self._icm_stacks is not None:
+            current_icm_stacks = dict(self._icm_stacks)
+            for current_seat in self._seats:
+                current_icm_stacks[current_seat.spec.player_id] = current_seat.stack
         decision = choose_ai_action(
             seat.hole,
             self._board,
@@ -478,7 +483,7 @@ class HumanVsAITable:
             tournament_format=self.tournament_format,
             tournament_stage=self.tournament_stage,
             seed=self._rng.randrange(0, 2**63),
-            icm_stacks=self._icm_stacks,
+            icm_stacks=current_icm_stacks,
             icm_payouts=self._icm_payouts,
             player_id=seat.spec.player_id,
         )

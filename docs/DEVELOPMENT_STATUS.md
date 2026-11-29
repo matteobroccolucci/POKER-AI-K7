@@ -57,6 +57,8 @@
 
 - H6 Poker Solver & Range Intelligence: API offline heads-up per equity mano-vs-range e range-vs-range, texture board, EV check/bet/call/fold e sizing a frazioni del piatto. Fold frequency esplicita, stack cap, rake opzionale e assunzioni/limiti documentati; non è un solver GTO.
 
+- H7 CFR Research & Conditional Ranges: vanilla CFR regret-matching prototype on the exact Kuhn Poker toy game (six chance deals, average strategy) and heuristic postflop action-conditioned range updates that can be chained across streets. The CFR prototype is not a Texas Hold'em solver; action likelihoods are explicit heuristics, not calibrated Bayesian frequencies.
+
 ## Not yet implemented
 
 Rake, all-in-adjusted EV analysis, exact contribution- and side-pot-aware ICM decision valuation, exact combo/frequency opening charts, opponent-specific weighted range modeling, synchronized tournament clocks and hand histories across tables, bounty/PKO, re-entry, late registration, table draw history, final-table deal modeling, offline vision pipeline, model dataset/training, and desktop packaging.
@@ -88,3 +90,5 @@ Never treat test files that have merely been authored as passing tests.
 - GitHub Actions run 46253305643: final H5 full regression after positional preflop thresholds, observed opponent tendency aggregation and sample gate, short-stack push/fold, AI decision explanations and offline review reports: **569 passed in 14.14s** on Ubuntu with Python 3.12.16.
 
 - GitHub Actions run 46253653495: H6 full regression after weighted hand-vs-range and range-vs-range equity, board texture classification, check/bet/call/fold EV comparison, pot-fraction sizing, stack caps and rake support: **581 passed in 16.32s** on Ubuntu with Python 3.12.16.
+
+- H7 CI pending: Kuhn CFR convergence and strategy-evaluation tests plus conditional weighted-range/blocker tests added; final full-suite result will be recorded after GitHub Actions completes.

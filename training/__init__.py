@@ -1,5 +1,25 @@
-"""Offline training interfaces."""
+"""Offline training interfaces for simulation and human-versus-AI play."""
 
 from training.table import TrainingSeat, TrainingTable, TrainingTableSnapshot, render_training_table_html
+from training.human_vs_ai import (
+    HumanActionRecord,
+    HumanHandSummary,
+    HumanSeatView,
+    HumanVsAITable,
+    HumanVsAISnapshot,
+)
+from training.web_app import create_server, snapshot_payload
 
-__all__ = ["TrainingSeat", "TrainingTable", "TrainingTableSnapshot", "render_training_table_html"]
+__all__ = [
+    "HumanActionRecord",
+    "HumanHandSummary",
+    "HumanSeatView",
+    "HumanVsAITable",
+    "HumanVsAISnapshot",
+    "TrainingSeat",
+    "TrainingTable",
+    "TrainingTableSnapshot",
+    "create_server",
+    "render_training_table_html",
+    "snapshot_payload",
+]

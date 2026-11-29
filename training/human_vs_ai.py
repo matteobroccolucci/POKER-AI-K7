@@ -9,7 +9,7 @@ from typing import Literal, Mapping, Sequence
 from engine.cards import Card, Deck
 from engine.hand_evaluator import evaluate_hand
 from simulation.holdem import Profile, PlayerSpec
-from training.ai_strategy import choose_ai_action
+from training.ai_strategy import StrategyDecision, choose_ai_action
 
 Action = Literal["fold", "check", "call", "bet", "raise", "all_in"]
 STREETS = ("preflop", "flop", "turn", "river")
@@ -65,6 +65,7 @@ class HumanVsAISnapshot:
     status: str
     message: str
     last_hand: HumanHandSummary | None
+    ai_decisions: tuple[StrategyDecision, ...] = ()
 
 
 @dataclass
@@ -186,6 +187,10 @@ class HumanVsAITable:
         self._message = "Tavolo pronto"
         self._last_hand: HumanHandSummary | None = None
         self._deck: Deck | None = None
+        self._ai_decisions: list[StrategyDecision] = []
+        self._history: dict[str, dict[str, dict[str, int]]] = {
+            player_id: {} for player_id in ids
+        }
         self._start_hand()
 
     @staticmethod
@@ -352,6 +357,7 @@ class HumanVsAITable:
             status=self._status,
             message=self._message,
             last_hand=self._last_hand,
+            ai_decisions=tuple(self._ai_decisions[-50:]),
         )
 
     def snapshot(self) -> HumanVsAISnapshot:
@@ -434,6 +440,8 @@ class HumanVsAITable:
         self._actions.append(HumanActionRecord(
             seat.spec.player_id, self._street, recorded_action, paid
         ))
+        street_counts = self._history.setdefault(seat.spec.player_id, {}).setdefault(self._street, {})
+        street_counts[recorded_action] = street_counts.get(recorded_action, 0) + 1
         self._acted_since_full_raise.add(seat.spec.player_id)
         if self._pending and self._pending[0] == seat.spec.player_id:
             self._pending.pop(0)
@@ -459,6 +467,53 @@ class HumanVsAITable:
             actor = self._seat(actor_id)
             self._ai_act(actor)
         return
+
+
+    def _position_for(self, seat: _Seat) -> str:
+        positions = {
+            2: ("BTN", "BB"),
+            3: ("BTN", "SB", "BB"),
+            4: ("BTN", "SB", "BB", "CO"),
+            5: ("BTN", "SB", "BB", "UTG", "CO"),
+            6: ("BTN", "SB", "BB", "UTG", "HJ", "CO"),
+            7: ("BTN", "SB", "BB", "UTG", "UTG1", "HJ", "CO"),
+            8: ("BTN", "SB", "BB", "UTG", "UTG1", "MP", "HJ", "CO"),
+            9: ("BTN", "SB", "BB", "UTG", "UTG1", "UTG2", "MP", "HJ", "CO"),
+        }
+        button_id = self._specs[self._dealer_index].player_id
+        button_index = next(i for i, current in enumerate(self._seats) if current.spec.player_id == button_id)
+        offset = (self._seats.index(seat) - button_index) % len(self._seats)
+        return positions[len(self._seats)][offset]
+
+    def _opponent_tendencies(self, hero_id: str) -> dict[str, float]:
+        totals: dict[str, int] = {}
+        preflop: dict[str, int] = {}
+        sample_count = 0
+        for player_id, streets in self._history.items():
+            if player_id == hero_id:
+                continue
+            for street, actions in streets.items():
+                for action, count in actions.items():
+                    totals[action] = totals.get(action, 0) + count
+                    sample_count += count
+                    if street == "preflop":
+                        preflop[action] = preflop.get(action, 0) + count
+        preflop_total = sum(preflop.values())
+        aggression = totals.get("bet", 0) + totals.get("raise", 0) + totals.get("all_in", 0)
+        calls = totals.get("call", 0)
+        fold_denominator = totals.get("fold", 0) + calls + totals.get("raise", 0) + totals.get("all_in", 0)
+        return {
+            "vpip": (
+                preflop.get("call", 0) + preflop.get("bet", 0)
+                + preflop.get("raise", 0) + preflop.get("all_in", 0)
+            ) / preflop_total if preflop_total else 0.0,
+            "pfr": (
+                preflop.get("bet", 0) + preflop.get("raise", 0) + preflop.get("all_in", 0)
+            ) / preflop_total if preflop_total else 0.0,
+            "aggression": aggression / (aggression + calls) if aggression + calls else 0.0,
+            "fold_to_bet": totals.get("fold", 0) / fold_denominator if fold_denominator else 0.0,
+            "sample_count": float(sample_count),
+        }
 
     def _ai_act(self, seat: _Seat) -> None:
         opponents = sum(1 for other in self._seats if other.spec.player_id != seat.spec.player_id and not other.folded)
@@ -486,7 +541,11 @@ class HumanVsAITable:
             icm_stacks=current_icm_stacks,
             icm_payouts=self._icm_payouts,
             player_id=seat.spec.player_id,
+            position=self._position_for(seat),
+            big_blind=self._bb,
+            opponent_tendencies=self._opponent_tendencies(seat.spec.player_id),
         )
+        self._ai_decisions.append(decision)
         self._apply_action(seat, decision.action, decision.raise_to)
 
     def _advance_street(self) -> None:

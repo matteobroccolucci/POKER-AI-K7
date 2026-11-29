@@ -9,17 +9,20 @@ from analysis.leak_finder import LeakThresholds, find_leaks
 from analysis.poker_coach import build_coaching_report
 
 def _analysis(*, hands=200):
+    low_sample = hands < 100
     player = AdvancedPlayerSummary(
         player_id="Hero", hands=hands, vpip_hands=90, pfr_hands=20,
-        vpip=Rate(90, hands), pfr=Rate(20, hands), three_bet=Rate(1, 40),
-        four_bet=Rate(0, 0), fold_to_three_bet=Rate(32, 40), cold_calls=10,
-        flop_cbet=Rate(10, 40), turn_cbet=Rate(0, 0), river_cbet=Rate(0, 0),
-        fold_to_flop_cbet=Rate(30, 40), fold_to_turn_cbet=Rate(0, 0),
+        vpip=Rate(90, hands), pfr=Rate(20, hands), three_bet=Rate(0, 3) if low_sample else Rate(1, 40),
+        four_bet=Rate(0, 0), fold_to_three_bet=Rate(0, 3) if low_sample else Rate(32, 40),
+        cold_calls=1 if low_sample else 10,
+        flop_cbet=Rate(0, 3) if low_sample else Rate(10, 40),
+        turn_cbet=Rate(0, 0), river_cbet=Rate(0, 0),
+        fold_to_flop_cbet=Rate(0, 3) if low_sample else Rate(30, 40), fold_to_turn_cbet=Rate(0, 0),
         fold_to_river_cbet=Rate(0, 0), postflop_aggression_factor=0.2,
         postflop_aggression_frequency=0.15, net=Decimal("-5"),
         streets=(
-            StreetActionSummary("preflop", 0, 20, 30, 10, 0),
-            StreetActionSummary("flop", 5, 0, 15, 20, 5),
+            StreetActionSummary("preflop", 0, 2 if low_sample else 20, 3 if low_sample else 30, 1 if low_sample else 10, 0),
+            StreetActionSummary("flop", 0 if low_sample else 5, 0, 0 if low_sample else 15, 0 if low_sample else 20, 0),
             StreetActionSummary("turn", 0, 0, 0, 0, 0),
             StreetActionSummary("river", 0, 0, 0, 0, 0),
         ),
@@ -123,3 +126,13 @@ def test_report_is_immutable_and_deterministic():
     assert first == build_coaching_report(analysis, leaks)
     with pytest.raises(AttributeError):
         first.summary = "changed"
+
+
+def test_high_priority_count_includes_findings_beyond_recommendation_limit():
+    analysis = _analysis()
+    leaks = find_leaks(analysis, include_positions=False)
+    report = build_coaching_report(analysis, leaks, max_recommendations=1)
+    assert len(report.recommendations) == 1
+    assert report.high_priority_count == sum(
+        item.severity == "high" for item in leaks.findings
+    )

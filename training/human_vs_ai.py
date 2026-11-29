@@ -452,7 +452,12 @@ class HumanVsAITable:
                          "calling_station": .90, "random": .70}[profile]
             frequency = {"tight": .45, "balanced": .60, "aggressive": .88,
                          "calling_station": .20, "random": .25}[profile]
-            if strength >= threshold and self._rng.random() < frequency:
+            if (
+                strength >= threshold
+                and self._rng.random() < frequency
+                and self._can_raise(seat)
+                and self._max_raise_to(seat) > self._current_bet
+            ):
                 target = min(
                     self._max_raise_to(seat),
                     self._current_bet + max(self._last_raise, self._pot / 2)

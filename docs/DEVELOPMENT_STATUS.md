@@ -72,3 +72,6 @@ Never treat test files that have merely been authored as passing tests.
 
 - H1 Training Table: controller di sessione offline basato sul simulatore F1/F2, tavoli 2–9 giocatori, stack persistenti, avanzamento singolo/batch, seed riproducibile, reset, snapshot immutabili e renderer HTML responsive di board, piatto, stack e azioni. Le carte private dei giocatori foldati restano nascoste anche allo showdown. Non è ancora una modalità human-vs-AI con input manuale.
 - GitHub Actions run 46250480796: full regression dopo H1 e hardening QA, inclusi reset deterministico, conservazione chips, configurazione blinds, escaping HTML e privacy delle carte: **518 passed in 3.67s** su Ubuntu con Python 3.12.16.
+
+- H2 Human vs AI: motore Texas Hold'em No-Limit a turni con posto umano, 1–8 agenti AI, stack persistenti, bui rotanti, legal actions, bet/raise-to, all-in, piatti laterali, showdown e privacy delle carte. Inclusa app web standard-library su localhost con pulsanti Fold/Check/Call/Bet/Raise/All-in e API JSON; nessuna connessione esterna o integrazione con client poker.
+- GitHub Actions run 46251493123: full regression H2, inclusi turni, raise minimi, all-in, chip conservation, privacy carte, API web locale e binding solo loopback: **534 passed in 3.29s** su Ubuntu con Python 3.12.16.

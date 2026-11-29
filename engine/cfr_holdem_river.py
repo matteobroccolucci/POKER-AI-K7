@@ -10,7 +10,7 @@ import math
 from typing import Sequence
 
 from engine.cards import Card, validate_cards
-from engine.hand_evaluator import evaluate_hand
+from engine.hand_evaluator import evaluate_hand_score
 from engine.ranges import HandRange, WeightedCombo
 
 
@@ -140,11 +140,11 @@ def solve_river_cfr(
     # Cache it once per combo instead of re-evaluating it for every opponent
     # pairing (which otherwise multiplies evaluator work by range size).
     zero_scores = {
-        combo.cards: evaluate_hand((*combo.cards, *community)).score
+        combo.cards: evaluate_hand_score((*combo.cards, *community))
         for combo in zero
     }
     one_scores = {
-        combo.cards: evaluate_hand((*combo.cards, *community)).score
+        combo.cards: evaluate_hand_score((*combo.cards, *community))
         for combo in one
     }
 
